@@ -1,0 +1,13 @@
+{
+  "name": "freebie-mode",
+  "version": "1.0.0",
+  "description": "The rules that decide every Freebie Mode result, and a checker for the public results log",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.6" },
+  "scripts": {
+    "verify": "node --experimental-strip-types verify.ts",
+    "test": "node --experimental-strip-types --test test/math.test.ts test/verify.test.ts"
+  }
+}

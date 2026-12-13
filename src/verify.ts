@@ -1,0 +1,52 @@
+// Rechecks one published Freebie Mode result. Two questions, answered separately:
+//   1. Does the published result follow from the published prices and threshold? Exact: the same bigint code the
+//      server settles with (./math.ts). Any disagreement is a real mismatch.
+//   2. Are the published prices real? Hyperliquid does not keep a public history of its oracle price, so this compares
+//      each one with Hyperliquid's public 1-minute trade candles around that moment. The oracle normally sits a few
+//      basis points from the trade price, so a price within TOLERANCE_BPS of the candles is "consistent with the
+//      market"; the actual gap is always reported.
+import { isWin, priceMove, type Direction } from './math.ts';
+import { pxToE8 } from './price.ts';
+
+export const TOLERANCE_BPS = 25;
+
+export type PublishedResult = {
+  id: string; asset: string; direction: Direction; result: 'won' | 'lost' | 'void'; winThresholdBps: number;
+  entryPx: string; entryAt: string; exitPx: string | null; exitAt: string | null;
+};
+export type Candle = { t: number; T: number; h: string; l: string };
+export type PriceCheck = { at: string; px: string; low: string; high: string; gapBps: number; ok: boolean };
+export type Check = { id: string; expected: 'won' | 'lost' | null; resultOk: boolean; entry: PriceCheck | null; exit: PriceCheck | null };
+
+/** Hyperliquid's coin name for a Freebie asset: core perps by symbol, the stock and gold perps on the xyz dex. */
+export const coinOf = (asset: string) => (['BTC', 'ETH', 'SOL'].includes(asset) ? asset : `xyz:${asset}`);
+
+/** What the result must be, from the published prices alone. null for a void (no price outcome to check). */
+export function expectedResult(r: PublishedResult): 'won' | 'lost' | null {
+  if (r.result === 'void' || r.exitPx === null) return null;
+  const entry = pxToE8(r.entryPx), exit = pxToE8(r.exitPx);
+  if (entry === null || exit === null) throw new Error(`trade ${r.id}: unreadable price`);
+  return isWin(priceMove(r.direction, entry, exit), entry, r.winThresholdBps) ? 'won' : 'lost';
+}
+
+/** The published price against the candles of its minute and the minutes either side: gap 0 inside the range. */
+export function priceCheck(at: string, px: string, candles: Candle[]): PriceCheck | null {
+  const ms = Date.parse(at), p = Number(px);
+  const near = candles.filter((c) => c.T >= ms - 60_000 && c.t <= ms + 60_000);
+  if (!near.length) return null;
+  const low = Math.min(...near.map((c) => Number(c.l))), high = Math.max(...near.map((c) => Number(c.h)));
+  const gap = p < low ? (low - p) / p : p > high ? (p - high) / p : 0;
+  const gapBps = Math.round(gap * 1e5) / 10;
+  return { at, px, low: String(low), high: String(high), gapBps, ok: gapBps <= TOLERANCE_BPS };
+}
+
+export function check(r: PublishedResult, entryCandles: Candle[], exitCandles: Candle[]): Check {
+  const expected = expectedResult(r);
+  return {
+    id: r.id,
+    expected,
+    resultOk: expected === null || expected === r.result,
+    entry: priceCheck(r.entryAt, r.entryPx, entryCandles),
+    exit: r.exitPx && r.exitAt ? priceCheck(r.exitAt, r.exitPx, exitCandles) : null,
+  };
+}

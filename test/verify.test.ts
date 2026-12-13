@@ -1,0 +1,57 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { e8ToDecimal, pxToE8 } from '../src/price.ts';
+import { check, coinOf, expectedResult, priceCheck, type PublishedResult } from '../src/verify.ts';
+
+const base: PublishedResult = { id: 't1', asset: 'BTC', direction: 'up', result: 'won', winThresholdBps: 0, entryPx: '97000', entryAt: '2026-12-13T12:00:30.000Z', exitPx: '97010.5', exitAt: '2026-12-13T13:00:30.000Z' };
+const minute = (iso: string, l: string, h: string) => { const t = Math.floor(Date.parse(iso) / 60_000) * 60_000; return { t, T: t + 59_999, l, h }; };
+
+describe('prices', () => {
+  it('decimal ↔ e8, no floats; bad input is null', () => {
+    assert.equal(pxToE8('97010.5'), 9_701_050_000_000n);
+    assert.equal(e8ToDecimal(9_701_050_000_000n), '97010.5');
+    assert.equal(pxToE8('0'), null);
+    assert.equal(pxToE8('1e5'), null);
+    assert.equal(pxToE8('1.123456789'), null);
+  });
+});
+
+describe('expectedResult', () => {
+  it('up wins on any rise at threshold 0, loses on no move', () => {
+    assert.equal(expectedResult(base), 'won');
+    assert.equal(expectedResult({ ...base, exitPx: '97000' }), 'lost');
+    assert.equal(expectedResult({ ...base, direction: 'down' }), 'lost');
+  });
+  it('a threshold must be met: 10 bps of 97000 is 97', () => {
+    assert.equal(expectedResult({ ...base, winThresholdBps: 10, exitPx: '97097' }), 'won');
+    assert.equal(expectedResult({ ...base, winThresholdBps: 10, exitPx: '97096.99999999' }), 'lost');
+  });
+  it('void has no price outcome', () => {
+    assert.equal(expectedResult({ ...base, result: 'void', exitPx: null, exitAt: null }), null);
+  });
+});
+
+describe('check', () => {
+  const entry = [minute(base.entryAt, '96990', '97005')], exit = [minute(base.exitAt!, '97000', '97020')];
+  it('a result that follows from its prices, both prices inside the candles', () => {
+    const c = check(base, entry, exit);
+    assert.equal(c.resultOk, true);
+    assert.deepEqual([c.entry!.gapBps, c.entry!.ok, c.exit!.gapBps, c.exit!.ok], [0, true, 0, true]);
+  });
+  it('a published win the prices do not support is a mismatch', () => {
+    assert.equal(check({ ...base, exitPx: '96999' }, entry, exit).resultOk, false);
+  });
+  it('a price far from the market fails; a few bps off (oracle vs trades) passes', () => {
+    assert.equal(priceCheck(base.entryAt, '97500', entry)!.ok, false); // ~50 bps above the high
+    const near = priceCheck(base.entryAt, '97040', entry)!; // ~3.6 bps above the high
+    assert.equal(near.ok, true);
+    assert.ok(near.gapBps > 3 && near.gapBps < 4, String(near.gapBps));
+  });
+  it('no candles near the time: no price check, not a pass', () => {
+    assert.equal(priceCheck(base.entryAt, '97000', [minute('2026-12-13T15:00:00Z', '1', '2')]), null);
+  });
+  it('coin names', () => {
+    assert.equal(coinOf('ETH'), 'ETH');
+    assert.equal(coinOf('NVDA'), 'xyz:NVDA');
+  });
+});

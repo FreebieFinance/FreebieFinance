@@ -1,0 +1,63 @@
+// Recheck Freebie Mode results yourself.
+//
+//   node --experimental-strip-types verify.ts                 the 20 newest results from the public log
+//   node --experimental-strip-types verify.ts --limit 100     more of them
+//   node --experimental-strip-types verify.ts --id <trade id> one trade, by its id in the results log
+//   node --experimental-strip-types verify.ts --file log.json a saved copy of the log ({"results": [...]})
+//
+// Reads https://api.freebiefinance.com/api/freebie/results and Hyperliquid's public candles. No key, no account.
+// Exits 1 if any result does not follow from its prices, or any price is not consistent with the market.
+import { readFileSync } from 'node:fs';
+import { check, coinOf, TOLERANCE_BPS, type Candle, type PublishedResult } from './src/verify.ts';
+
+const API = 'https://api.freebiefinance.com';
+const HL = 'https://api.hyperliquid.xyz/info';
+const arg = (name: string) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
+
+async function results(): Promise<PublishedResult[]> {
+  const file = arg('--file');
+  if (file) return JSON.parse(readFileSync(file, 'utf8')).results;
+  const limit = Math.min(Number(arg('--limit') ?? 20), 100), want = arg('--id'), out: PublishedResult[] = [];
+  let before = '';
+  // pages of up to 100, newest first, until the limit (or the one id) is found
+  while (out.length < (want ? Infinity : limit)) {
+    const r = await fetch(`${API}/api/freebie/results?limit=${want ? 100 : limit}${before}`);
+    if (!r.ok) throw new Error(`results log: HTTP ${r.status}`);
+    const page: (PublishedResult & { settledAt: string })[] = (await r.json()).results;
+    if (want) { const hit = page.find((x) => x.id === want); if (hit) return [hit]; } else out.push(...page);
+    if (page.length === 0 || (!want && out.length >= limit)) break;
+    const last = page[page.length - 1]!;
+    before = `&before=${encodeURIComponent(last.settledAt)}&beforeId=${last.id}`;
+  }
+  if (want) throw new Error(`trade ${want} is not in the results log (it may still be open)`);
+  return out.slice(0, limit);
+}
+
+const cache = new Map<string, Promise<Candle[]>>();
+function candles(asset: string, at: string | null): Promise<Candle[]> {
+  if (!at) return Promise.resolve([]);
+  const minute = Math.floor(Date.parse(at) / 60_000) * 60_000, key = `${asset}@${minute}`;
+  if (!cache.has(key)) {
+    cache.set(key, fetch(HL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ type: 'candleSnapshot', req: { coin: coinOf(asset), interval: '1m', startTime: minute - 60_000, endTime: minute + 120_000 } }),
+    }).then((r) => (r.ok ? r.json() : [])));
+  }
+  return cache.get(key)!;
+}
+
+const rows = await results();
+if (!rows.length) { console.log('No settled Freebie Mode trades yet.'); process.exit(0); }
+let bad = 0;
+for (const r of rows) {
+  const c = check(r, await candles(r.asset, r.entryAt), await candles(r.asset, r.exitAt));
+  const px = (p: typeof c.entry, label: string) => (p ? `${label} ${p.px} (market ${p.low}–${p.high}, ${p.gapBps === 0 ? 'inside' : `${p.gapBps} bps off`})` : `${label} no candles`);
+  const okPx = (!c.entry || c.entry.ok) && (!c.exit || c.exit.ok);
+  const ok = c.resultOk && okPx;
+  if (!ok) bad++;
+  console.log(`${ok ? 'OK  ' : 'FAIL'} ${r.entryAt.slice(0, 19)}Z ${r.asset} ${r.direction} → published ${r.result}${c.expected ? `, prices say ${c.expected}` : ' (void: no price outcome)'}`);
+  console.log(`     ${px(c.entry, 'entry')}; ${r.exitPx ? px(c.exit, 'exit') : 'no exit'}  [${r.id}]`);
+}
+console.log(`\n${rows.length - bad} of ${rows.length} check out. Prices count as consistent within ${TOLERANCE_BPS} bps of Hyperliquid's 1-minute candles.`);
+process.exit(bad ? 1 : 0);
