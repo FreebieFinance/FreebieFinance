@@ -142,6 +142,7 @@ node --experimental-strip-types --test "test/*.test.ts"
 
 If a result does not check out, or you find a bug in these rules, tell us at
 [freebiefinance.com/support](https://freebiefinance.com/support) with the trade id.
+For security problems, see [SECURITY.md](SECURITY.md).
 
 ---
 
