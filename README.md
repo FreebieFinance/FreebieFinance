@@ -1,13 +1,40 @@
-# Freebie Mode
+<p align="center">
+  <img src=".github/assets/banner.jpg" alt="Freebie Finance" width="100%">
+</p>
 
-The rules that decide every Freebie Mode result, and a checker anyone can run against the public results log.
+<h1 align="center">Freebie Finance</h1>
 
-Freebie Mode is an optional setting in [Freebie Finance](https://freebiefinance.com). With it on, each eligible card
-purchase is paired with a tracked trade on an asset and direction the user picks (for example BTC, up). If the price
-moves the user's way by the end of the trade window, the purchase is paid back to their wallet in USDC. If not,
-nothing else happens: no liquidation and no debt.
+<p align="center">
+  Spend crypto in the real world like normal, or turn on <b>Freebie Mode</b> and let perps pay for your purchases.
+</p>
 
-This repository is here so you do not have to take our word for any of that.
+<p align="center">
+  <a href="https://freebiefinance.com"><b>Website</b></a> ·
+  <a href="https://freebiefinance.com/app"><b>App</b></a> ·
+  <a href="https://api.freebiefinance.com/api/freebie/results"><b>Results log</b></a> ·
+  <a href="https://freebiefinance.com/support"><b>Support</b></a>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2563eb"></a>
+  <img alt="Node 22.6+" src="https://img.shields.io/badge/node-%E2%89%A522.6-2563eb">
+  <img alt="Dependencies: none" src="https://img.shields.io/badge/dependencies-none-2563eb">
+</p>
+
+---
+
+This repository holds **the rules that decide every Freebie Mode result**, and a checker anyone can run against our
+public results log. It is here so you do not have to take our word for it.
+
+## What Freebie Mode is
+
+Freebie Mode is an optional setting in the Freebie Finance app. With it on, each eligible card purchase is paired with
+a tracked trade on an asset and direction you pick (for example BTC, up).
+
+|                                   | What happens                                             |
+| --------------------------------- | -------------------------------------------------------- |
+| The price moves your way          | The purchase is paid back to your wallet in USDC          |
+| It does not                       | Nothing else. No liquidation, no debt, no extra charge   |
 
 ## How a result is decided
 
@@ -20,8 +47,9 @@ This repository is here so you do not have to take our word for any of that.
 4. **Payout.** A win pays the purchase amount up to the per-purchase limit (`fixed_refund`), or an amount scaled by
    how far the price moved (`scaled_pnl`), always rounded down. See `payoutCents` in [`src/math.ts`](src/math.ts).
 
-[`src/math.ts`](src/math.ts) is the same file the Freebie Finance server settles trades with, unchanged. Prices are
-handled as integers (units of 10⁻⁸), never floating point, so the result is the same on every machine.
+> [!NOTE]
+> [`src/math.ts`](src/math.ts) is the same file the Freebie Finance server settles trades with, unchanged. Prices are
+> handled as integers (units of 10⁻⁸), never floating point, so the result is the same on every machine.
 
 ## Check the results yourself
 
@@ -35,38 +63,65 @@ node --experimental-strip-types verify.ts --limit 100  # more
 node --experimental-strip-types verify.ts --id <id>    # one trade, by its id in the results log
 ```
 
-(On Node 23.6 or newer you can drop `--experimental-strip-types`.)
+On Node 23.6 or newer you can drop `--experimental-strip-types`.
 
 For every result the checker answers two questions:
 
-- **Does the result follow from the prices?** It recomputes win or loss from the published entry price, exit price and
-  threshold with the code in `src/math.ts`. This check is exact: any disagreement is printed as `FAIL`.
-- **Are the prices real?** Hyperliquid does not publish a history of its oracle price, so the checker compares each
-  published price with Hyperliquid's public 1-minute trade candles for that minute and the minutes either side. The
-  oracle price normally sits a few basis points (hundredths of a percent) from the trade price, so a price within
-  0.25% of the candles counts as consistent with the market. The actual gap is printed for every price.
+| Question | How it is checked | Exact? |
+| --- | --- | --- |
+| Does the result follow from the prices? | Recomputes win or loss from the published entry price, exit price and threshold with [`src/math.ts`](src/math.ts) | Yes. Any disagreement is a `FAIL` |
+| Are the prices real? | Compares each price with Hyperliquid's public 1-minute trade candles for that minute and the minutes either side | Within 0.25%, with the actual gap printed |
 
 ```
 OK   2026-12-13T20:39:42Z BTC up → published won, prices say won
      entry 48015.0 (market 47975–47994, 4.4 bps off); exit 48016.8 (market 47980–47994, 4.7 bps off)
 ```
 
-The second check shows a price was in line with the market at that moment. It cannot prove the exact figure to the
-cent, because nobody outside Hyperliquid's nodes keeps that history. That is why every price is published.
+<details>
+<summary><b>Why the price check allows a small gap</b></summary>
+
+<br>
+
+Hyperliquid does not publish a history of its oracle price, so there is no public record of the exact figure the
+server read. The closest public record is the trade candles. The oracle price normally sits a few basis points
+(hundredths of a percent) from the trade price, so a price within 0.25% of the candles counts as consistent with the
+market at that moment.
+
+This shows a price was in line with the market. It cannot prove the exact figure to the cent, because nobody outside
+Hyperliquid's nodes keeps that history. That is why every price is published.
+
+</details>
 
 The checker exits with code 1 if anything fails, so it can run on a schedule.
 
 ## The results log
 
-`GET https://api.freebiefinance.com/api/freebie/results?limit=50` (public, no key) lists every trade whose outcome is
-settled, newest first. Each entry has the asset, direction, rule version and threshold, the open, end and settle times,
-and the entry and exit prices with the moment each was read. It never includes a wallet address, a merchant, a purchase
-amount or a payout amount.
+```
+GET https://api.freebiefinance.com/api/freebie/results?limit=50
+```
+
+Public, no key. It lists every trade whose outcome is settled, newest first.
+
+| Included | Never included |
+| --- | --- |
+| Asset, direction, rule version and threshold | Wallet address |
+| Open, end and settle times | Merchant |
+| Entry and exit prices, and when each was read | Purchase or payout amount |
 
 `result` is `won`, `lost` or `void`. A void trade was not counted, usually because the purchase was reversed or
 refunded, so it has no price outcome to check. Page back with `&before=<settledAt>&beforeId=<id>` from the last entry.
 
-## Tests
+## Repository layout
+
+```
+src/math.ts      win, loss and payout rules (same file as the server)
+src/price.ts     price conversion to and from integer units
+src/verify.ts    the checks
+verify.ts        command-line checker
+test/            tests for the rules and the checks
+```
+
+Run the tests:
 
 ```sh
 node --experimental-strip-types --test test/math.test.ts test/verify.test.ts
@@ -77,6 +132,9 @@ node --experimental-strip-types --test test/math.test.ts test/verify.test.ts
 If a result does not check out, or you find a bug in these rules, tell us at
 [freebiefinance.com/support](https://freebiefinance.com/support) with the trade id.
 
-## License
+---
 
-[MIT](LICENSE)
+<p align="center">
+  <img src=".github/assets/logo.jpg" alt="" width="56"><br>
+  <sub>Freebie Finance · <a href="LICENSE">MIT License</a></sub>
+</p>
