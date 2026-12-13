@@ -6,7 +6,8 @@
 //   node --experimental-strip-types verify.ts --file log.json a saved copy of the log ({"results": [...]})
 //
 // Reads https://api.freebiefinance.com/api/freebie/results and Hyperliquid's public candles. No key, no account.
-// Exits 1 if any result does not follow from its prices, or any price is not consistent with the market.
+// Exits 1 if any result does not follow from its prices, or any price is not consistent with the market;
+// 2 if nothing failed but some price had no market data to compare with.
 import { readFileSync } from 'node:fs';
 import { check, coinOf, TOLERANCE_BPS, type Candle, type PublishedResult } from './src/verify.ts';
 
@@ -49,15 +50,14 @@ function candles(asset: string, at: string | null): Promise<Candle[]> {
 
 const rows = await results();
 if (!rows.length) { console.log('No settled Freebie Mode trades yet.'); process.exit(0); }
-let bad = 0;
+const count = { ok: 0, fail: 0, unchecked: 0 };
+const LABEL = { ok: 'OK  ', fail: 'FAIL', unchecked: 'N/A ' };
 for (const r of rows) {
   const c = check(r, await candles(r.asset, r.entryAt), await candles(r.asset, r.exitAt));
-  const px = (p: typeof c.entry, label: string) => (p ? `${label} ${p.px} (market ${p.low}–${p.high}, ${p.gapBps === 0 ? 'inside' : `${p.gapBps} bps off`})` : `${label} no candles`);
-  const okPx = (!c.entry || c.entry.ok) && (!c.exit || c.exit.ok);
-  const ok = c.resultOk && okPx;
-  if (!ok) bad++;
-  console.log(`${ok ? 'OK  ' : 'FAIL'} ${r.entryAt.slice(0, 19)}Z ${r.asset} ${r.direction} → published ${r.result}${c.expected ? `, prices say ${c.expected}` : ' (void: no price outcome)'}`);
+  const px = (p: typeof c.entry, label: string) => (p ? `${label} ${p.px} (market ${p.low}–${p.high}, ${p.gapBps === 0 ? 'inside' : `${p.gapBps} bps off`})` : `${label} ${label === 'entry' ? r.entryPx : r.exitPx} (no market data for that minute, not checked)`);
+  count[c.verdict]++;
+  console.log(`${LABEL[c.verdict]} ${r.entryAt.slice(0, 19)}Z ${r.asset} ${r.direction} → published ${r.result}${c.expected ? `, prices say ${c.expected}` : ' (void: no price outcome)'}`);
   console.log(`     ${px(c.entry, 'entry')}; ${r.exitPx ? px(c.exit, 'exit') : 'no exit'}  [${r.id}]`);
 }
-console.log(`\n${rows.length - bad} of ${rows.length} check out. Prices count as consistent within ${TOLERANCE_BPS} bps of Hyperliquid's 1-minute candles.`);
-process.exit(bad ? 1 : 0);
+console.log(`\n${count.ok} of ${rows.length} check out${count.fail ? `, ${count.fail} fail` : ''}${count.unchecked ? `, ${count.unchecked} could not be checked (N/A)` : ''}. Prices count as consistent within ${TOLERANCE_BPS} bps of Hyperliquid's 1-minute candles.`);
+process.exit(count.fail ? 1 : count.unchecked ? 2 : 0);

@@ -16,7 +16,9 @@ export type PublishedResult = {
 };
 export type Candle = { t: number; T: number; h: string; l: string };
 export type PriceCheck = { at: string; px: string; low: string; high: string; gapBps: number; ok: boolean };
-export type Check = { id: string; expected: 'won' | 'lost' | null; resultOk: boolean; entry: PriceCheck | null; exit: PriceCheck | null };
+export type Check = { id: string; expected: 'won' | 'lost' | null; resultOk: boolean; entry: PriceCheck | null; exit: PriceCheck | null; verdict: Verdict };
+/** ok: result and prices check out. fail: they do not. unchecked: the result follows, but a price had no market data to compare with. */
+export type Verdict = 'ok' | 'fail' | 'unchecked';
 
 /** Hyperliquid's coin name for a Freebie asset: core perps by symbol, the stock and gold perps on the xyz dex. */
 export const coinOf = (asset: string) => (['BTC', 'ETH', 'SOL'].includes(asset) ? asset : `xyz:${asset}`);
@@ -42,11 +44,10 @@ export function priceCheck(at: string, px: string, candles: Candle[]): PriceChec
 
 export function check(r: PublishedResult, entryCandles: Candle[], exitCandles: Candle[]): Check {
   const expected = expectedResult(r);
-  return {
-    id: r.id,
-    expected,
-    resultOk: expected === null || expected === r.result,
-    entry: priceCheck(r.entryAt, r.entryPx, entryCandles),
-    exit: r.exitPx && r.exitAt ? priceCheck(r.exitAt, r.exitPx, exitCandles) : null,
-  };
+  const resultOk = expected === null || expected === r.result;
+  const entry = priceCheck(r.entryAt, r.entryPx, entryCandles);
+  const exit = r.exitPx && r.exitAt ? priceCheck(r.exitAt, r.exitPx, exitCandles) : null;
+  // a won or lost result needs both prices compared with the market; a void only has its entry price, if any
+  const verdict: Verdict = !resultOk || entry?.ok === false || exit?.ok === false ? 'fail' : expected !== null && (!entry || !exit) ? 'unchecked' : 'ok';
+  return { id: r.id, expected, resultOk, entry, exit, verdict };
 }

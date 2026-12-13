@@ -50,6 +50,16 @@ describe('check', () => {
   it('no candles near the time: no price check, not a pass', () => {
     assert.equal(priceCheck(base.entryAt, '97000', [minute('2026-12-13T15:00:00Z', '1', '2')]), null);
   });
+  it('verdict: ok, fail, or unchecked when a won/lost price has no market data', () => {
+    assert.equal(check(base, entry, exit).verdict, 'ok');
+    assert.equal(check({ ...base, exitPx: '96999' }, entry, exit).verdict, 'fail');
+    assert.equal(check(base, entry, []).verdict, 'unchecked');
+    assert.equal(check(base, [], exit).verdict, 'unchecked');
+    assert.equal(check({ ...base, entryPx: '97500' }, entry, []).verdict, 'fail'); // a failed price outranks a missing one
+    const voided = { ...base, result: 'void' as const, exitPx: null, exitAt: null };
+    assert.equal(check(voided, [], []).verdict, 'ok');
+    assert.equal(check({ ...voided, entryPx: '97500' }, entry, []).verdict, 'fail');
+  });
   it('coin names', () => {
     assert.equal(coinOf('ETH'), 'ETH');
     assert.equal(coinOf('NVDA'), 'xyz:NVDA');

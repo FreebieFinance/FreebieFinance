@@ -92,7 +92,16 @@ Hyperliquid's nodes keeps that history. That is why every price is published.
 
 </details>
 
-The checker exits with code 1 if anything fails, so it can run on a schedule.
+Each trade gets one of three marks:
+
+| Mark | Meaning |
+| --- | --- |
+| `OK` | The result follows from the prices, and both prices are in line with the market |
+| `FAIL` | The result does not follow from the prices, or a price is out of line with the market |
+| `N/A` | The result follows from the prices, but Hyperliquid returned no market data for that minute, so a price could not be compared |
+
+The checker exits with code 1 if anything fails, and 2 if nothing failed but something could not be checked, so it can
+run on a schedule.
 
 ## The results log
 
