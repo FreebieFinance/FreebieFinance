@@ -126,6 +126,7 @@ refunded, so it has no price outcome to check. Page back with `&before=<settledA
 src/math.ts      win, loss and payout rules (same file as the server)
 src/price.ts     price conversion to and from integer units
 src/verify.ts    the checks
+src/net.ts       HTTP with timeouts and retries
 verify.ts        command-line checker
 test/            tests for the rules and the checks
 ```
@@ -133,7 +134,7 @@ test/            tests for the rules and the checks
 Run the tests:
 
 ```sh
-node --experimental-strip-types --test test/math.test.ts test/verify.test.ts
+node --experimental-strip-types --test "test/*.test.ts"
 ```
 
 ## Reporting a problem

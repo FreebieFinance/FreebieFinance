@@ -9,6 +9,7 @@
 // Exits 1 if any result does not follow from its prices, or any price is not consistent with the market;
 // 2 if nothing failed but some price had no market data to compare with.
 import { readFileSync } from 'node:fs';
+import { getJson } from './src/net.ts';
 import { check, coinOf, TOLERANCE_BPS, type Candle, type PublishedResult } from './src/verify.ts';
 
 const API = 'https://api.freebiefinance.com';
@@ -22,9 +23,7 @@ async function results(): Promise<PublishedResult[]> {
   let before = '';
   // pages of up to 100, newest first, until the limit (or the one id) is found
   while (out.length < (want ? Infinity : limit)) {
-    const r = await fetch(`${API}/api/freebie/results?limit=${want ? 100 : limit}${before}`);
-    if (!r.ok) throw new Error(`results log: HTTP ${r.status}`);
-    const page: (PublishedResult & { settledAt: string })[] = (await r.json()).results;
+    const page = (await getJson<{ results: (PublishedResult & { settledAt: string })[] }>(`${API}/api/freebie/results?limit=${want ? 100 : limit}${before}`)).results;
     if (want) { const hit = page.find((x) => x.id === want); if (hit) return [hit]; } else out.push(...page);
     if (page.length === 0 || (!want && out.length >= limit)) break;
     const last = page[page.length - 1]!;
@@ -39,11 +38,15 @@ function candles(asset: string, at: string | null): Promise<Candle[]> {
   if (!at) return Promise.resolve([]);
   const minute = Math.floor(Date.parse(at) / 60_000) * 60_000, key = `${asset}@${minute}`;
   if (!cache.has(key)) {
-    cache.set(key, fetch(HL, {
+    cache.set(key, getJson<Candle[]>(HL, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ type: 'candleSnapshot', req: { coin: coinOf(asset), interval: '1m', startTime: minute - 60_000, endTime: minute + 120_000 } }),
-    }).then((r) => (r.ok ? r.json() : [])));
+    }).catch((e: Error) => {
+      // still down after the retries: the price is reported as not checked (N/A), never as a pass
+      console.error(`Hyperliquid candles for ${asset} at ${new Date(minute).toISOString()}: ${e.message}`);
+      return [];
+    }));
   }
   return cache.get(key)!;
 }
