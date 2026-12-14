@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { e8ToDecimal, pxToE8 } from '../src/price.ts';
-import { check, coinOf, expectedResult, priceCheck, type PublishedResult } from '../src/verify.ts';
+import { check, coinOf, expectedResult, priceCheck, report, type PublishedResult } from '../src/verify.ts';
 
 const base: PublishedResult = { id: 't1', asset: 'BTC', direction: 'up', result: 'won', winThresholdBps: 0, entryPx: '97000', entryAt: '2026-12-13T12:00:30.000Z', exitPx: '97010.5', exitAt: '2026-12-13T13:00:30.000Z' };
 const minute = (iso: string, l: string, h: string) => { const t = Math.floor(Date.parse(iso) / 60_000) * 60_000; return { t, T: t + 59_999, l, h }; };
@@ -63,5 +63,22 @@ describe('check', () => {
   it('coin names', () => {
     assert.equal(coinOf('ETH'), 'ETH');
     assert.equal(coinOf('NVDA'), 'xyz:NVDA');
+  });
+});
+
+describe('report (--json)', () => {
+  it('totals each verdict and keeps every check with the published result', () => {
+    const good = check(base, [minute(base.entryAt, '96990', '97005')], [minute(base.exitAt!, '97000', '97020')]);
+    const wrong = { ...base, id: 't2', result: 'lost' as const };
+    const noData = { ...base, id: 't3' };
+    const r = report([
+      { r: base, c: good },
+      { r: wrong, c: check(wrong, [minute(base.entryAt, '96990', '97005')], [minute(base.exitAt!, '97000', '97020')]) },
+      { r: noData, c: check(noData, [], []) },
+    ]);
+    assert.deepEqual([r.checked, r.ok, r.fail, r.unchecked, r.toleranceBps], [3, 1, 1, 1, 25]);
+    assert.deepEqual(r.results.map((x) => [x.id, x.verdict, x.published, x.expected]), [['t1', 'ok', 'won', 'won'], ['t2', 'fail', 'lost', 'won'], ['t3', 'unchecked', 'won', 'won']]);
+    assert.equal(r.results[0]!.entry!.gapBps, 0);
+    assert.equal(JSON.parse(JSON.stringify(r)).checked, 3);
   });
 });

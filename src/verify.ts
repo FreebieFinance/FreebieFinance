@@ -42,6 +42,17 @@ export function priceCheck(at: string, px: string, candles: Candle[]): PriceChec
   return { at, px, low: String(low), high: String(high), gapBps, ok: gapBps <= TOLERANCE_BPS };
 }
 
+export type Report = { checked: number; ok: number; fail: number; unchecked: number; toleranceBps: number; results: (Check & { asset: string; direction: Direction; published: PublishedResult['result'] })[] };
+
+/** The machine-readable form of a run (verify.ts --json): totals, then each result with its checks. */
+export function report(checked: { r: PublishedResult; c: Check }[]): Report {
+  const n = (v: Verdict) => checked.filter((x) => x.c.verdict === v).length;
+  return {
+    checked: checked.length, ok: n('ok'), fail: n('fail'), unchecked: n('unchecked'), toleranceBps: TOLERANCE_BPS,
+    results: checked.map(({ r, c }) => ({ ...c, asset: r.asset, direction: r.direction, published: r.result })),
+  };
+}
+
 export function check(r: PublishedResult, entryCandles: Candle[], exitCandles: Candle[]): Check {
   const expected = expectedResult(r);
   const resultOk = expected === null || expected === r.result;
