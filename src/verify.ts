@@ -23,6 +23,9 @@ export type Verdict = 'ok' | 'fail' | 'unchecked';
 /** Hyperliquid's coin name for a Freebie asset: core perps by symbol, the stock and gold perps on the xyz dex. */
 export const coinOf = (asset: string) => (['BTC', 'ETH', 'SOL'].includes(asset) ? asset : `xyz:${asset}`);
 
+/** verify.ts --asset: keeps one asset's results, any case ("btc" is BTC). No asset keeps them all. */
+export const ofAsset = (asset?: string) => (r: PublishedResult) => !asset || r.asset === asset.toUpperCase();
+
 /** What the result must be, from the published prices alone. null for a void (no price outcome to check). */
 export function expectedResult(r: PublishedResult): 'won' | 'lost' | null {
   if (r.result === 'void' || r.exitPx === null) return null;

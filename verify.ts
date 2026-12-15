@@ -2,6 +2,7 @@
 //
 //   node --experimental-strip-types verify.ts                 the 20 newest results from the public log
 //   node --experimental-strip-types verify.ts --limit 100     more of them
+//   node --experimental-strip-types verify.ts --asset ETH     one asset only (combines with --limit, --file, --json)
 //   node --experimental-strip-types verify.ts --id <trade id> one trade, by its id in the results log
 //   node --experimental-strip-types verify.ts --file log.json a saved copy of the log ({"results": [...]})
 //   node --experimental-strip-types verify.ts --json          the same checks as JSON, for scripts and monitoring
@@ -11,22 +12,24 @@
 // 2 if nothing failed but some price had no market data to compare with.
 import { readFileSync } from 'node:fs';
 import { getJson } from './src/net.ts';
-import { check, coinOf, report, TOLERANCE_BPS, type Candle, type Check, type PublishedResult } from './src/verify.ts';
+import { check, coinOf, ofAsset, report, TOLERANCE_BPS, type Candle, type Check, type PublishedResult } from './src/verify.ts';
 
 const API = 'https://api.freebiefinance.com';
 const HL = 'https://api.hyperliquid.xyz/info';
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
 const json = process.argv.includes('--json');
+const asset = arg('--asset'), keep = ofAsset(asset);
 
 async function results(): Promise<PublishedResult[]> {
   const file = arg('--file');
-  if (file) return JSON.parse(readFileSync(file, 'utf8')).results;
+  if (file) return JSON.parse(readFileSync(file, 'utf8')).results.filter(keep);
   const limit = Math.min(Number(arg('--limit') ?? 20), 100), want = arg('--id'), out: PublishedResult[] = [];
   let before = '';
-  // pages of up to 100, newest first, until the limit (or the one id) is found
+  // pages of up to 100, newest first, until the limit (or the one id) is found. The log has no asset filter, so
+  // --asset reads full pages and keeps that asset's results.
   while (out.length < (want ? Infinity : limit)) {
-    const page = (await getJson<{ results: (PublishedResult & { settledAt: string })[] }>(`${API}/api/freebie/results?limit=${want ? 100 : limit}${before}`)).results;
-    if (want) { const hit = page.find((x) => x.id === want); if (hit) return [hit]; } else out.push(...page);
+    const page = (await getJson<{ results: (PublishedResult & { settledAt: string })[] }>(`${API}/api/freebie/results?limit=${want || asset ? 100 : limit}${before}`)).results;
+    if (want) { const hit = page.find((x) => x.id === want); if (hit) return [hit]; } else out.push(...page.filter(keep));
     if (page.length === 0 || (!want && out.length >= limit)) break;
     const last = page[page.length - 1]!;
     before = `&before=${encodeURIComponent(last.settledAt)}&beforeId=${last.id}`;
@@ -54,7 +57,7 @@ function candles(asset: string, at: string | null): Promise<Candle[]> {
 }
 
 const rows = await results();
-if (!rows.length && !json) { console.log('No settled Freebie Mode trades yet.'); process.exit(0); }
+if (!rows.length && !json) { console.log(asset ? `No settled ${asset.toUpperCase()} trades in the log.` : 'No settled Freebie Mode trades yet.'); process.exit(0); }
 const count = { ok: 0, fail: 0, unchecked: 0 };
 const LABEL = { ok: 'OK  ', fail: 'FAIL', unchecked: 'N/A ' };
 const checked: { r: PublishedResult; c: Check }[] = [];

@@ -1,7 +1,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { e8ToDecimal, pxToE8 } from '../src/price.ts';
-import { check, coinOf, expectedResult, priceCheck, report, type PublishedResult } from '../src/verify.ts';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { check, coinOf, expectedResult, ofAsset, priceCheck, report, type PublishedResult } from '../src/verify.ts';
 
 const base: PublishedResult = { id: 't1', asset: 'BTC', direction: 'up', result: 'won', winThresholdBps: 0, entryPx: '97000', entryAt: '2026-12-13T12:00:30.000Z', exitPx: '97010.5', exitAt: '2026-12-13T13:00:30.000Z' };
 const minute = (iso: string, l: string, h: string) => { const t = Math.floor(Date.parse(iso) / 60_000) * 60_000; return { t, T: t + 59_999, l, h }; };
@@ -60,6 +64,12 @@ describe('check', () => {
     assert.equal(check(voided, [], []).verdict, 'ok');
     assert.equal(check({ ...voided, entryPx: '97500' }, entry, []).verdict, 'fail');
   });
+  it('--asset keeps one asset, any case; no asset keeps all', () => {
+    const eth = { ...base, id: 't2', asset: 'ETH' };
+    assert.deepEqual([base, eth].filter(ofAsset('eth')).map((r) => r.id), ['t2']);
+    assert.deepEqual([base, eth].filter(ofAsset('BTC')).map((r) => r.id), ['t1']);
+    assert.equal([base, eth].filter(ofAsset()).length, 2);
+  });
   it('coin names', () => {
     assert.equal(coinOf('ETH'), 'ETH');
     assert.equal(coinOf('NVDA'), 'xyz:NVDA');
@@ -80,5 +90,15 @@ describe('report (--json)', () => {
     assert.deepEqual(r.results.map((x) => [x.id, x.verdict, x.published, x.expected]), [['t1', 'ok', 'won', 'won'], ['t2', 'fail', 'lost', 'won'], ['t3', 'unchecked', 'won', 'won']]);
     assert.equal(r.results[0]!.entry!.gapBps, 0);
     assert.equal(JSON.parse(JSON.stringify(r)).checked, 3);
+  });
+});
+
+describe('verify.ts --asset', () => {
+  it('filters a saved log before any price is fetched', () => {
+    const file = join(mkdtempSync(join(tmpdir(), 'freebie-')), 'log.json');
+    writeFileSync(file, JSON.stringify({ results: [base, { ...base, id: 't2', asset: 'ETH' }] }));
+    const run = (...args: string[]) => execFileSync(process.execPath, ['--experimental-strip-types', 'verify.ts', '--file', file, ...args], { encoding: 'utf8' });
+    assert.equal(JSON.parse(run('--asset', 'sol', '--json')).checked, 0);
+    assert.match(run('--asset', 'sol'), /No settled SOL trades in the log\./);
   });
 });

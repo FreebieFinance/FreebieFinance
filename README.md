@@ -61,6 +61,7 @@ git clone https://github.com/FreebieFinance/FreebieFinance
 cd FreebieFinance
 node --experimental-strip-types verify.ts              # the 20 newest results
 node --experimental-strip-types verify.ts --limit 100  # more
+node --experimental-strip-types verify.ts --asset ETH  # one asset only
 node --experimental-strip-types verify.ts --id <id>    # one trade, by its id in the results log
 node --experimental-strip-types verify.ts --json       # the same checks as JSON, for scripts and monitoring
 ```
