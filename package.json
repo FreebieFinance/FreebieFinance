@@ -8,6 +8,7 @@
   "engines": { "node": ">=22.6" },
   "scripts": {
     "verify": "node --experimental-strip-types verify.ts",
+    "chain": "node --experimental-strip-types chain.ts",
     "test": "node --experimental-strip-types --test \"test/*.test.ts\""
   }
 }
