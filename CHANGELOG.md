@@ -1,0 +1,26 @@
+# Changelog
+
+## 1.2.0 (2026-12-17)
+
+Freebie Finance moved from Elysium to **Robinhood Chain**. Card payments and Freebie Mode payouts are now in **USDG**
+(Global Dollar, issued by Paxos), with network fees in ETH. Nothing about how a Freebie Mode result is decided changed:
+the rules in `src/math.ts` and the Hyperliquid price source are the same.
+
+- `chain.ts`: checks on Robinhood Chain itself that the network, the USDG contract and the treasury are the ones the
+  app pays to, that USDG transfers are not paused and that the treasury is not frozen. `--rpc` to use your own
+  endpoint, `--json` for scripts.
+- README: where payments happen, with the chain id, the USDG contract and the treasury address.
+
+## 1.1.0 (2026-12-15)
+
+- `--json`: the same checks as JSON, for scripts and monitoring. Exits 1 on a failure, 2 if a price had no market data.
+- `--asset ETH`: check one asset only.
+- A price with no market data for its minute counts as not checked (N/A), never as a pass.
+- Network calls time out and retry.
+- Tests run on GitHub for every push and pull request (Node 22 and 24).
+- Security policy: see [SECURITY.md](SECURITY.md).
+
+## 1.0.0 (2026-12-13)
+
+- The Freebie Mode rules (`src/math.ts`, the same file the server settles trades with) and a checker for the public
+  results log.
