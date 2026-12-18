@@ -1,0 +1,24 @@
+name: live check
+
+# Once a day, run both checkers against the live results log and Robinhood Chain.
+# The results check exits 2 when a price had no market data for its minute; that is not a failure.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Results log
+        run: node --experimental-strip-types verify.ts --limit 100 || [ $? -eq 2 ]
+      - name: Robinhood Chain
+        run: node --experimental-strip-types chain.ts

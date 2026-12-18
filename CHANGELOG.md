@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- A daily live check on GitHub runs both checkers against the live results log and Robinhood Chain, with a badge in
+  the README.
+
 ## 1.2.0 (2026-12-17)
 
 Freebie Finance moved from Elysium to **Robinhood Chain**. Card payments and Freebie Mode payouts are now in **USDG**

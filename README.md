@@ -17,6 +17,7 @@
 
 <p align="center">
   <a href="https://github.com/FreebieFinance/FreebieFinance/actions/workflows/test.yml"><img alt="Tests" src="https://github.com/FreebieFinance/FreebieFinance/actions/workflows/test.yml/badge.svg"></a>
+  <a href="https://github.com/FreebieFinance/FreebieFinance/actions/workflows/live.yml"><img alt="Live check" src="https://github.com/FreebieFinance/FreebieFinance/actions/workflows/live.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2563eb"></a>
   <img alt="Node 22.6+" src="https://img.shields.io/badge/node-%E2%89%A522.6-2563eb">
   <img alt="Dependencies: none" src="https://img.shields.io/badge/dependencies-none-2563eb">
@@ -135,7 +136,8 @@ Each trade gets one of three marks:
 | `N/A` | The result follows from the prices, but Hyperliquid returned no market data for that minute, so a price could not be compared |
 
 The checker exits with code 1 if anything fails, and 2 if nothing failed but something could not be checked, so it can
-run on a schedule.
+run on a schedule. This repository does that: the [live check](.github/workflows/live.yml) runs both checkers against
+the live results log and Robinhood Chain every day, and its badge at the top of this page shows the latest run.
 
 ## The results log
 
