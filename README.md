@@ -34,7 +34,7 @@ a tracked trade on an asset and direction you pick (for example BTC, up).
 
 |                                   | What happens                                             |
 | --------------------------------- | -------------------------------------------------------- |
-| The price moves your way          | The purchase is paid back to your wallet in USDC          |
+| The price moves your way          | The purchase is paid back to your wallet in USDG          |
 | It does not                       | Nothing else. No liquidation, no debt, no extra charge   |
 
 ## How a result is decided
@@ -51,6 +51,21 @@ a tracked trade on an asset and direction you pick (for example BTC, up).
 > [!NOTE]
 > [`src/math.ts`](src/math.ts) is the same file the Freebie Finance server settles trades with, unchanged. Prices are
 > handled as integers (units of 10⁻⁸), never floating point, so the result is the same on every machine.
+
+## Where payments happen
+
+Card payments and Freebie Mode payouts settle on [Robinhood Chain](https://robinhoodchain.blockscout.com), an Ethereum
+layer 2, in USDG (Global Dollar, a US dollar stablecoin issued by Paxos). Network fees are paid in ETH. Freebie Mode
+prices still come from Hyperliquid, which is a market data source here, not where money moves.
+
+| | |
+| --- | --- |
+| Network | Robinhood Chain, chain id `4663` |
+| Stablecoin | USDG, [`0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168`](https://robinhoodchain.blockscout.com/token/0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168), 6 decimals |
+| Treasury | [`0xD3454c90CD0e31460d02A972990b25326b31B20e`](https://robinhoodchain.blockscout.com/address/0xD3454c90CD0e31460d02A972990b25326b31B20e), the address the app asks you to pay |
+
+The app checks the network, token and treasury before your wallet signs anything. If a payment request ever names a
+different address or token, do not send it.
 
 ## Check the results yourself
 
