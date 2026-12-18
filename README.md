@@ -67,6 +67,22 @@ prices still come from Hyperliquid, which is a market data source here, not wher
 The app checks the network, token and treasury before your wallet signs anything. If a payment request ever names a
 different address or token, do not send it.
 
+To check all of this on the chain yourself:
+
+```sh
+node --experimental-strip-types chain.ts               # through Robinhood Chain's public RPC
+node --experimental-strip-types chain.ts --rpc <url>   # through an RPC endpoint you trust
+```
+
+```
+OK   network              chain id 4663 (Robinhood Chain)
+OK   token                USDG, 6 decimals
+OK   token not paused     transfers are open
+OK   treasury not frozen  the treasury can send and receive USDG
+```
+
+It also prints the treasury's USDG and ETH balances, and exits with code 1 if anything does not match.
+
 ## Check the results yourself
 
 You need [Node.js](https://nodejs.org) 22.6 or newer. Nothing to install.
@@ -144,8 +160,10 @@ refunded, so it has no price outcome to check. Page back with `&before=<settledA
 src/math.ts      win, loss and payout rules (same file as the server)
 src/price.ts     price conversion to and from integer units
 src/verify.ts    the checks
+src/chain.ts     the on-chain checks of the network, USDG and the treasury
 src/net.ts       HTTP with timeouts and retries
-verify.ts        command-line checker
+verify.ts        command-line results checker
+chain.ts         command-line chain checker
 test/            tests for the rules and the checks
 ```
 
