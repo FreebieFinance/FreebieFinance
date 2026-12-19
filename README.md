@@ -166,6 +166,7 @@ src/chain.ts     the on-chain checks of the network, USDG and the treasury
 src/net.ts       HTTP with timeouts and retries
 verify.ts        command-line results checker
 chain.ts         command-line chain checker
+Dockerfile       the checkers as a container image
 test/            tests for the rules and the checks
 ```
 

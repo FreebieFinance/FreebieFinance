@@ -4,6 +4,8 @@
 
 - A daily live check on GitHub runs both checkers against the live results log and Robinhood Chain, with a badge in
   the README.
+- A Dockerfile for the checker. Every push builds it and runs the chain check inside it; version tags publish it to
+  `ghcr.io/freebiefinance/freebiefinance`.
 
 ## 1.2.0 (2026-12-17)
 
