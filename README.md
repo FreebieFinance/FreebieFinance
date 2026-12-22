@@ -139,6 +139,16 @@ The checker exits with code 1 if anything fails, and 2 if nothing failed but som
 run on a schedule. This repository does that: the [live check](.github/workflows/live.yml) runs both checkers against
 the live results log and Robinhood Chain every day, and its badge at the top of this page shows the latest run.
 
+### Run it with Docker
+
+No Node.js needed. Each release is published as a container image with both checkers:
+
+```sh
+docker run --rm ghcr.io/freebiefinance/freebiefinance                         # the 20 newest results
+docker run --rm ghcr.io/freebiefinance/freebiefinance verify.ts --limit 100   # any verify.ts options
+docker run --rm ghcr.io/freebiefinance/freebiefinance chain.ts                # the Robinhood Chain check
+```
+
 ## The results log
 
 ```

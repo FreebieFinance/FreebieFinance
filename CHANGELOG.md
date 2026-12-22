@@ -1,11 +1,13 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 (2026-12-22)
+
+The checkers now run every day on their own, and can be run from a container image without installing Node.js.
 
 - A daily live check on GitHub runs both checkers against the live results log and Robinhood Chain, with a badge in
   the README.
 - A Dockerfile for the checker. Every push builds it and runs the chain check inside it; version tags publish it to
-  `ghcr.io/freebiefinance/freebiefinance`.
+  `ghcr.io/freebiefinance/freebiefinance`. README: how to run it.
 
 ## 1.2.0 (2026-12-17)
 
