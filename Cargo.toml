@@ -1,0 +1,10 @@
+[workspace]
+members = ["programs/freebie"]
+exclude = ["tests"]
+resolver = "2"
+
+[profile.release]
+opt-level = "z" # storage on Solana is paid per byte
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
