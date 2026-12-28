@@ -1,0 +1,50 @@
+# Architecture
+
+The program holds money in two USDC accounts that never mix:
+
+| Account | Whose money | Leaves only |
+|---|---|---|
+| **Orders** | People who paid for a card order that is not finished | to settlement when delivered, or back to the payer |
+| **Prizes** | Freebie Finance | to a winner, or back to us if no trade is waiting for it |
+
+A prize can't be paid with money that belongs to someone's order.
+
+## Orders
+
+<img src="../assets/order.svg" alt="You pay into the program. The order is delivered or refunded. After 72 hours you can take the money back yourself." width="100%">
+
+| Instruction | Who signs | What it does |
+|---|---|---|
+| `pay_order` | You | Moves the exact amount in and writes down who paid |
+| `deliver_order` | Operator | The card has the money. The payment goes to the settlement account and nowhere else |
+| `refund_order` | Operator | The card could not be loaded. The full amount goes back to the payer and nowhere else |
+| `reclaim_order` | You | After 72 hours, if nobody finished the order. It can't be paused |
+
+An order is finished once. Its account is never closed, so its number can't be used again. The payer is part of its
+address, so nobody can use up a number that belongs to someone else.
+
+## Trades
+
+<img src="../assets/trade.svg" alt="A trade opens before its price exists, runs for an hour, and a win is paid once the purchase clears." width="100%">
+
+| Instruction | Who signs | What it does |
+|---|---|---|
+| `open_trade` | Operator | Sets the most it can pay aside, inside a limit per trade and per day |
+| `record_entry` | Anyone | Reads the first price after the start |
+| `settle_trade` | Anyone | Reads the first price after the end and decides the trade |
+| `pay_win` | Operator | Pays the wallet the trade was opened for |
+| `void_trade` | Operator | Ends a trade without paying, for example when the purchase was returned. The reason is public |
+
+Each trade keeps the rule it was opened under. A new rule only applies to new trades.
+
+## Privacy
+
+Everything on Solana is public forever, so a trade does not name its owner. It holds a hash of the trade number, the
+wallet and a random value. The wallet shows up only when a win is paid to it. Shops, categories and cards are never
+written on chain.
+
+## Admin
+
+The admin can pause new orders and trades, change limits, the rule and the operator, and take out prize money that no
+trade is waiting for. A new settlement account takes effect after 48 hours, in public. The admin can't touch an order's
+money, and can't stop a refund or a reclaim.
