@@ -33,6 +33,9 @@ Nonce: <64 letters and digits, new every time>
 Seeing a card's number takes a second message that names that card and expires after 2 minutes. Neither signature can be
 used for the other. **If the first line is not the site you are on, don't sign.**
 
+Paying for an order is one transaction with one Freebie instruction, `pay_order`, for the exact amount you were shown. Your
+wallet pays the network fee. We prepare it but never sign it, and paying the same order twice is impossible.
+
 ## How it is tested
 
 - Every rule has a test against the compiled program, including real Pyth price accounts from mainnet.
