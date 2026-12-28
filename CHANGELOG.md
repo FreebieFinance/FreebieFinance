@@ -9,6 +9,8 @@ Freebie Finance is moving to **Solana**. Nothing about payments or results has c
 - Tests of the compiled program: every rule, random actions, and a script that removes each safety check.
 - The program is 9% smaller: Anchor's on-chain interface instructions, which nothing here uses, are left out.
 - `fixtures/results.json`: one list of cases that both the program and the server's `src/math.ts` are tested with.
+- `solana.ts`: reads the program and any trade straight from Solana and checks that the prices give the result it shows.
+  No library. Tested with accounts written by the compiled program.
 - Documentation of the architecture, the results, the security model and the move.
 
 ## 1.3.0 (2026-12-22)

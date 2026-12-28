@@ -20,7 +20,7 @@ you have to trust it. On Solana, a program holds the money and applies the rules
 - [x] Server: orders and refunds on the program (built and tested, not released)
 - [x] Server: Freebie Mode on the program (built and tested, not released)
 - [ ] App: Solana wallets
-- [ ] Checkers in this repository read results from Solana
+- [x] Checker that reads the program and its trades from Solana: [`solana.ts`](../solana.ts)
 - [ ] Security review
 - [ ] Mainnet, with small limits
 

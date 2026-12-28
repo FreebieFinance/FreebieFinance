@@ -39,6 +39,18 @@ No move at all is a loss. There are no fractions and no rounding in this step.
 The same formula exists in [Rust](../programs/freebie/src/math.rs) and in [TypeScript](../src/math.ts). Both are tested
 against the same list of cases, [`fixtures/results.json`](../fixtures/results.json).
 
+## Check a trade yourself
+
+Every trade stays on Solana with its rule, both prices, their times and the result. This reads it there and does the
+math again, without asking our server:
+
+```sh
+node --experimental-strip-types solana.ts --trade <id>   # one trade, by its id in the app
+node --experimental-strip-types solana.ts                # the program: its token, who can move it, prizes covered
+```
+
+Until the program is on mainnet, both say so and exit with code 2.
+
 ## What a win pays
 
 The purchase amount, up to the limit set aside when the trade opened. It can be less if part of the purchase was
