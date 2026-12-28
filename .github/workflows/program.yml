@@ -1,0 +1,38 @@
+name: program
+
+on:
+  push:
+    branches: [main]
+    paths: [programs/**, tests/**, fixtures/**, scripts/**, Cargo.*, .github/workflows/program.yml]
+  pull_request:
+    paths: [programs/**, tests/**, fixtures/**, scripts/**, Cargo.*, .github/workflows/program.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cache/solana
+            target
+            tests/target
+          key: program-${{ hashFiles('Cargo.lock', 'tests/Cargo.lock') }}
+      - name: Solana tools
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v3.1.14/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Build
+        run: scripts/build.sh
+      - name: Result formula
+        run: cargo test -p freebie --lib
+      - name: Every rule and random actions
+        working-directory: tests
+        run: cargo test --no-fail-fast
