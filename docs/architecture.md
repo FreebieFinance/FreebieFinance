@@ -23,6 +23,14 @@ A prize can't be paid with money that belongs to someone's order.
 An order is finished once. Its account is never closed, so its number can't be used again. The payer is part of its
 address, so nobody can use up a number that belongs to someone else.
 
+What our server does with an order (built and tested, not released):
+
+- It reads the order's own account, and only once the payment can no longer be undone. There is no list of transfers to
+  match, so a payment can't be mixed up with someone else's.
+- No card is ordered unless the program still holds the payment, and never for one older than 48 hours.
+- A late payment or a wrong amount goes back in full. Under $0.10 we don't send it back, but the payer can reclaim it.
+- If an answer from the network is lost, it simply tries again: the program refuses a second delivery or refund.
+
 ## Trades
 
 <img src="../assets/trade.svg" alt="A trade opens before its price exists, runs for an hour, and a win is paid once the purchase clears." width="100%">
