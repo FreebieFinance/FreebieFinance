@@ -18,7 +18,7 @@ you have to trust it. On Solana, a program holds the money and applies the rules
 - [x] Tests: every rule, random actions, and removing each safety check
 - [x] Server: Solana wallets and sign-in (built and tested, not released)
 - [x] Server: orders and refunds on the program (built and tested, not released)
-- [ ] Server: Freebie Mode on the program
+- [x] Server: Freebie Mode on the program (built and tested, not released)
 - [ ] App: Solana wallets
 - [ ] Checkers in this repository read results from Solana
 - [ ] Security review
