@@ -1,0 +1,40 @@
+# Security Model
+
+## The two rules
+
+> **1.** A paid order is delivered or refunded. If we do neither, the payer takes the money back alone.
+>
+> **2.** A win's money is set aside before the trade starts, and the result comes from a price nobody can choose.
+
+## What the program enforces
+
+- **An order is finished once.** It can't be both delivered and refunded, and its number can't be used again.
+- **Order money has two destinations:** the settlement account or the payer.
+- **The way out can't be blocked.** Pausing stops new orders, not refunds or reclaims.
+- **Every open trade is covered.** A trade only opens if its prize is there and not promised to another trade.
+- **Prices are signed and pinned to a moment.** Unsigned, partly verified, early and wrong-asset prices are refused.
+- **A win only goes to the wallet the trade was opened for.**
+- **Limits** per order, per trade and per day.
+- **Changing where delivered money goes takes 48 hours**, in public.
+
+## How it is tested
+
+- Every rule has a test against the compiled program, including real Pyth price accounts from mainnet.
+- Random actions in random order run against a separate, simple set of books. All balances are compared after every one.
+- [`scripts/mutants.sh`](../scripts/mutants.sh) removes one safety check at a time, 25 in all. The tests have to notice
+  each one.
+
+## What it can't protect against
+
+- **The program can't see a card.** It trusts our server that a card was loaded or a purchase was completed.
+- **We can void a winning trade.** That it had won and the reason we gave are public, but the program can't judge the
+  reason.
+- **A stolen operator key** can't send order money anywhere but settlement or the payer. It could open made-up trades
+  and win some of them, up to the daily limit.
+- **A reclaim after delivery.** If a card was loaded but the order was never marked delivered for 72 hours, the payer
+  could take the money back too. That risk is ours, not yours.
+- **Upgrades.** Whoever holds the upgrade key can change the program.
+- **Others.** Prices depend on Pyth, and the issuer of USDC can freeze accounts.
+- **The unknown.** There has been no outside audit.
+
+Found a problem? See [SECURITY.md](../SECURITY.md).
