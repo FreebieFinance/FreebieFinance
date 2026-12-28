@@ -17,6 +17,22 @@
 - **Limits** per order, per trade and per day.
 - **Changing where delivered money goes takes 48 hours**, in public.
 
+## What the app asks your wallet to sign
+
+Signing in is a text message, not a transaction. It can't move money, works once and expires after 5 minutes:
+
+```text
+<the site you are on> wants you to sign in with your Solana account:
+<your wallet>
+
+Sign in to Freebie Finance. This signature does not move any funds.
+
+Nonce: <64 letters and digits, new every time>
+```
+
+Seeing a card's number takes a second message that names that card and expires after 2 minutes. Neither signature can be
+used for the other. **If the first line is not the site you are on, don't sign.**
+
 ## How it is tested
 
 - Every rule has a test against the compiled program, including real Pyth price accounts from mainnet.
