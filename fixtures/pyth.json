@@ -1,0 +1,23 @@
+{
+  "slot": 487153126,
+  "accounts": [
+    {
+      "asset": "btc",
+      "key": "APgzQGGdv2qCgBkX6aHVkrGePtBVDDg68GiqaM7rmtf5",
+      "owner": "rec2HHDDnjLfj4kE7VyEtFA1HPGQLK33259532cRyHp",
+      "data": "IvEjY51+9M2LiS02AgCwuDlL+x55st2kIkwZoNpG0wx4jSTIcTEc/AHmLfbItKhf4aZ9tE3BLeXbMw96xmty3GWK/t8PSkFbQxBSlqZrBAAAcOLupAAAAAD4////ldoyawAAAACU2jJrAAAAAKC8571sBAAAiGT9qwAAAADdXQkdAAAAAAA="
+    },
+    {
+      "asset": "eth",
+      "key": "7odryi4WfoMFHtv2eubdMgP1pqQMmdiXSK1N2tqZ2nRH",
+      "owner": "rec2HHDDnjLfj4kE7VyEtFA1HPGQLK33259532cRyHp",
+      "data": "IvEjY51+9M1lGIS24XZLVN1xIC1Qg8gaYS3iwKfwraOh0yJoYPJtPAH/YUkakxES3fG9gUfNG2QTdfefWCUSbWZUgIdGNP0Kzq1KCzkkAAAAb3uFCAAAAAD4////kdkyawAAAACQ2TJrAAAAAGT2FDUkAAAAzgKWBwAAAABpWQkdAAAAAAA="
+    },
+    {
+      "asset": "sol",
+      "key": "7AviUf9nL62mcxNbQGKm4nKDQnPjswo6c5MX4D57HmyE",
+      "owner": "rec2HHDDnjLfj4kE7VyEtFA1HPGQLK33259532cRyHp",
+      "data": "IvEjY51+9M1bsRWwDdII6qyfKmvtWLaGyH3c9S5trfFYcCJDMhaezQHvDYtv2izrpB2hXUCV0do5Kg0vjtDGx7wPTPrIwoC1bZ72n2ABAAAA4owdAAAAAAD4////ldoyawAAAACU2jJrAAAAAMjve2EBAAAACs8eAAAAAADdXQkdAAAAAAA="
+    }
+  ]
+}
