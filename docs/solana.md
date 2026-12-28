@@ -16,7 +16,8 @@ you have to trust it. On Solana, a program holds the money and applies the rules
 - [x] Check that Pyth's prices on Solana can decide a trade
 - [x] The program: orders, trades, limits, admin
 - [x] Tests: every rule, random actions, and removing each safety check
-- [ ] Server: Solana wallets, sign-in and orders
+- [x] Server: Solana wallets and sign-in (built and tested, not released)
+- [ ] Server: orders and refunds on the program
 - [ ] Server: Freebie Mode on the program
 - [ ] App: Solana wallets
 - [ ] Checkers in this repository read results from Solana
