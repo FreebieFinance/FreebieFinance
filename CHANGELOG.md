@@ -7,6 +7,7 @@ Freebie Finance is moving to **Solana**. Nothing about payments or results has c
 - The Solana program: card orders the payer can take back alone after 72 hours, and Freebie Mode trades whose prize is
   set aside before they start and whose result comes from a Pyth price nobody can choose. Not on mainnet yet.
 - Tests of the compiled program: every rule, random actions, and a script that removes each safety check.
+- The program is 9% smaller: Anchor's on-chain interface instructions, which nothing here uses, are left out.
 - `fixtures/results.json`: one list of cases that both the program and the server's `src/math.ts` are tested with.
 - Documentation of the architecture, the results, the security model and the move.
 

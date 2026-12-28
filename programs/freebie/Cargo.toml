@@ -14,7 +14,7 @@ no-entrypoint = []
 no-idl = []
 no-log-ix-name = []
 cpi = ["no-entrypoint"]
-default = []
+default = ["no-idl"] # leaves out Anchor's on-chain IDL instructions: 33 KB we would pay rent for and never call
 idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
 
 [dependencies]
