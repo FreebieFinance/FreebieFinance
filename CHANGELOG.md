@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+Freebie Finance is moving to **Solana**. Nothing about payments or results has changed yet.
+
+- The Solana program: card orders the payer can take back alone after 72 hours, and Freebie Mode trades whose prize is
+  set aside before they start and whose result comes from a Pyth price nobody can choose. Not on mainnet yet.
+- Tests of the compiled program: every rule, random actions, and a script that removes each safety check.
+- `fixtures/results.json`: one list of cases that both the program and the server's `src/math.ts` are tested with.
+- Documentation of the architecture, the results, the security model and the move.
+
 ## 1.3.0 (2026-12-22)
 
 The checkers now run every day on their own, and can be run from a container image without installing Node.js.

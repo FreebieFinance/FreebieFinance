@@ -9,24 +9,61 @@
 </p>
 
 <p align="center">
-  <a href="https://freebiefinance.com"><b>Website</b></a> ·
-  <a href="https://freebiefinance.com/app"><b>App</b></a> ·
-  <a href="https://api.freebiefinance.com/api/freebie/results"><b>Results log</b></a> ·
-  <a href="https://freebiefinance.com/support"><b>Support</b></a>
+  <a href="https://freebiefinance.com"><img src="https://img.shields.io/badge/Website-0a5fd8?style=for-the-badge" alt="Website"></a>
+  <a href="https://freebiefinance.com/app"><img src="https://img.shields.io/badge/App-0a5fd8?style=for-the-badge" alt="App"></a>
+  <a href="docs/README.md"><img src="https://img.shields.io/badge/Docs-0a5fd8?style=for-the-badge" alt="Docs"></a>
+  <a href="https://api.freebiefinance.com/api/freebie/results"><img src="https://img.shields.io/badge/Results_log-0a5fd8?style=for-the-badge" alt="Results log"></a>
+  <a href="https://freebiefinance.com/support"><img src="https://img.shields.io/badge/Support-0a5fd8?style=for-the-badge" alt="Support"></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/FreebieFinance/FreebieFinance/actions/workflows/test.yml"><img alt="Tests" src="https://github.com/FreebieFinance/FreebieFinance/actions/workflows/test.yml/badge.svg"></a>
+  <a href="https://github.com/FreebieFinance/FreebieFinance/actions/workflows/program.yml"><img alt="Program" src="https://github.com/FreebieFinance/FreebieFinance/actions/workflows/program.yml/badge.svg"></a>
   <a href="https://github.com/FreebieFinance/FreebieFinance/actions/workflows/live.yml"><img alt="Live check" src="https://github.com/FreebieFinance/FreebieFinance/actions/workflows/live.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2563eb"></a>
-  <img alt="Node 22.6+" src="https://img.shields.io/badge/node-%E2%89%A522.6-2563eb">
-  <img alt="Dependencies: none" src="https://img.shields.io/badge/dependencies-none-2563eb">
+  <a href="https://github.com/FreebieFinance/FreebieFinance/releases"><img alt="Version" src="https://img.shields.io/github/v/release/FreebieFinance/FreebieFinance?color=0a5fd8"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0a5fd8"></a>
+  <img alt="Rust and Anchor" src="https://img.shields.io/badge/Rust-Anchor_0.32-0a5fd8?logo=rust&logoColor=white">
+  <img alt="Checkers: no dependencies" src="https://img.shields.io/badge/checkers-no_dependencies-0a5fd8">
 </p>
 
 ---
 
-This repository holds **the rules that decide every Freebie Mode result**, and a checker anyone can run against our
-public results log. It is here so you do not have to take our word for it.
+This repository holds **the rules that decide every Freebie Mode result**, checkers anyone can run against our public
+results log, and **the Solana program** Freebie Finance is moving to. It is here so you do not have to take our word
+for it.
+
+## Moving to Solana
+
+Today a payment goes to a company wallet, and a server decides what happens next. On Solana a program holds the money
+and applies the rules, and it follows two of them:
+
+> **1.** A paid order is delivered or refunded. If we do neither, you take the money back yourself.
+>
+> **2.** A win's money is set aside before the trade starts, and the result comes from a price nobody can choose.
+
+<img src="assets/order.svg" alt="You pay into the Freebie program. The order is delivered or refunded. After 72 hours you can take the money back yourself." width="100%">
+
+<img src="assets/trade.svg" alt="A trade opens before its price exists. The first price after the start is the entry, the first after the end is the exit, and a win is paid once the purchase clears." width="100%">
+
+> [!IMPORTANT]
+> The program is built and tested, but **not on Solana mainnet yet**, and it has not been audited. Payments still run
+> on Robinhood Chain, as described below. Progress is tracked in [The move to Solana](docs/solana.md).
+
+| Read more | |
+| --- | --- |
+| [Architecture](docs/architecture.md) | Every account and instruction, and who can use it |
+| [How a result is decided](docs/results.md) | Which price counts, and why nobody can pick it |
+| [Security model](docs/security-model.md) | What is enforced, how it is tested, and what it can't protect against |
+
+Build and test the program. Needs [Rust](https://rustup.rs) and the
+[Solana command-line tools](https://solana.com/docs/intro/installation).
+
+```sh
+scripts/build.sh                  # builds the program
+cargo test -p freebie --lib       # who won: the same cases the server is tested with
+(cd tests && cargo test)          # every rule, then random actions in random order
+scripts/mutants.sh                # removes each safety check and expects the tests to notice (slow)
+```
 
 ## What Freebie Mode is
 
@@ -38,7 +75,7 @@ a tracked trade on an asset and direction you pick (for example BTC, up).
 | The price moves your way          | The purchase is paid back to your wallet in USDG          |
 | It does not                       | Nothing else. No liquidation, no debt, no extra charge   |
 
-## How a result is decided
+## How a result is decided today
 
 1. **Entry.** When the purchase is approved, the server reads Hyperliquid's oracle price for the asset
    (`oraclePx` from Hyperliquid's public `metaAndAssetCtxs`). That is the entry price.
@@ -53,7 +90,7 @@ a tracked trade on an asset and direction you pick (for example BTC, up).
 > [`src/math.ts`](src/math.ts) is the same file the Freebie Finance server settles trades with, unchanged. Prices are
 > handled as integers (units of 10⁻⁸), never floating point, so the result is the same on every machine.
 
-## Where payments happen
+## Where payments happen today
 
 Card payments and Freebie Mode payouts settle on [Robinhood Chain](https://robinhoodchain.blockscout.com), an Ethereum
 layer 2, in USDG (Global Dollar, a US dollar stablecoin issued by Paxos). Network fees are paid in ETH. Freebie Mode
@@ -169,6 +206,11 @@ refunded, so it has no price outcome to check. Page back with `&before=<settledA
 ## Repository layout
 
 ```
+programs/        the Solana program, in Rust
+tests/           tests of the compiled program in a simulated Solana
+scripts/         build the program, and check that its tests notice every missing safety check
+fixtures/        cases both the program and the server are tested with, and real price accounts
+docs/            how the program works
 src/math.ts      win, loss and payout rules (same file as the server)
 src/price.ts     price conversion to and from integer units
 src/verify.ts    the checks
@@ -177,7 +219,7 @@ src/net.ts       HTTP with timeouts and retries
 verify.ts        command-line results checker
 chain.ts         command-line chain checker
 Dockerfile       the checkers as a container image
-test/            tests for the rules and the checks
+test/            tests for the TypeScript rules and checks
 ```
 
 Run the tests:
