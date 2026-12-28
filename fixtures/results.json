@@ -1,0 +1,14 @@
+[
+  { "name": "up, moved up past the threshold", "direction": "up", "entry": "4801500000000", "exit": "4830000000000", "thresholdBps": 50, "won": true },
+  { "name": "up, moved up but not enough", "direction": "up", "entry": "4801500000000", "exit": "4801680000000", "thresholdBps": 50, "won": false },
+  { "name": "up, exactly on the threshold", "direction": "up", "entry": "1000000", "exit": "1005000", "thresholdBps": 50, "won": true },
+  { "name": "up, one unit under the threshold", "direction": "up", "entry": "1000000", "exit": "1004999", "thresholdBps": 50, "won": false },
+  { "name": "down, exactly on the threshold", "direction": "down", "entry": "1000000", "exit": "995000", "thresholdBps": 50, "won": true },
+  { "name": "down, one unit under the threshold", "direction": "down", "entry": "1000000", "exit": "995001", "thresholdBps": 50, "won": false },
+  { "name": "up, moved down", "direction": "up", "entry": "1000000", "exit": "900000", "thresholdBps": 50, "won": false },
+  { "name": "down, moved up", "direction": "down", "entry": "1000000", "exit": "1100000", "thresholdBps": 50, "won": false },
+  { "name": "no move is a loss, even with no threshold", "direction": "up", "entry": "1000000", "exit": "1000000", "thresholdBps": 0, "won": false },
+  { "name": "any move wins with no threshold", "direction": "down", "entry": "1000000", "exit": "999999", "thresholdBps": 0, "won": true },
+  { "name": "the largest price does not overflow", "direction": "up", "entry": "9000000000000000000", "exit": "18000000000000000000", "thresholdBps": 10000, "won": true },
+  { "name": "the largest price, one unit short", "direction": "up", "entry": "9000000000000000000", "exit": "17999999999999999999", "thresholdBps": 10000, "won": false }
+]
