@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 416" role="img" aria-label="You pay into the Freebie program. The order is delivered or refunded. After 72 hours you can take the money back yourself." font-family="ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0a5fd8"/></marker>
+<linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4aa3f5"/><stop offset="1" stop-color="#0a5fd8"/></linearGradient>
+</defs>
+<rect width="1200" height="416" rx="28" fill="#f6f9fd"/>
+<text x="44" y="58" font-size="22" font-weight="700" fill="#061233">Paying for a card order</text>
+<rect x="44" y="150" width="240" height="112" rx="18" fill="#fff" stroke="#c9d8ea"/><text x="66" y="186" font-size="19" font-weight="700" fill="#061233">Your wallet</text><text x="66" y="212" font-size="15" fill="#4d5872">Signs the payment</text>
+<rect x="440" y="130" width="300" height="152" rx="18" fill="url(#g)" stroke="none"/><text x="462" y="166" font-size="19" font-weight="700" fill="#fff">Freebie program</text><text x="462" y="192" font-size="15" fill="#e4f1ff">Holds the USDC until the</text><text x="462" y="213" font-size="15" fill="#e4f1ff">order is finished, one way</text><text x="462" y="234" font-size="15" fill="#e4f1ff">or the other</text>
+<rect x="900" y="96" width="256" height="96" rx="18" fill="#fff" stroke="#c9d8ea"/><text x="922" y="132" font-size="19" font-weight="700" fill="#061233">Delivered</text><text x="922" y="158" font-size="15" fill="#4d5872">The card has the money</text>
+<rect x="900" y="230" width="256" height="96" rx="18" fill="#fff" stroke="#c9d8ea"/><text x="922" y="266" font-size="19" font-weight="700" fill="#061233">Refunded</text><text x="922" y="292" font-size="15" fill="#4d5872">The full amount goes back</text>
+<path d="M284 206H434" fill="none" stroke="#0a5fd8" stroke-width="2" marker-end="url(#a)"/>
+<text x="359" y="194" font-size="14" font-weight="400" text-anchor="middle" fill="#4d5872">pay_order</text>
+<path d="M740 176C810 176 830 144 894 144" fill="none" stroke="#0a5fd8" stroke-width="2" marker-end="url(#a)"/>
+<text x="812" y="140" font-size="14" font-weight="400" text-anchor="middle" fill="#4d5872"></text>
+<path d="M740 236C810 236 830 278 894 278" fill="none" stroke="#0a5fd8" stroke-width="2" marker-end="url(#a)"/>
+<path d="M590 282V376H164V268" fill="none" stroke="#0a5fd8" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#a)"/>
+<text x="377" y="366" font-size="15" font-weight="600" text-anchor="middle" fill="#061233">After 72 hours you can take it back yourself, without us</text>
+
+</svg>

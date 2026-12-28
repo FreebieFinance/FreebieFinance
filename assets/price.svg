@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 310" role="img" aria-label="Pyth prices in a row. Only the first price published after the deciding moment is accepted." font-family="ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0a5fd8"/></marker>
+<linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4aa3f5"/><stop offset="1" stop-color="#0a5fd8"/></linearGradient>
+</defs>
+<rect width="1200" height="310" rx="28" fill="#f6f9fd"/>
+<text x="44" y="58" font-size="22" font-weight="700" fill="#061233">Which price decides</text>
+<path d="M100 190H1100" stroke="#c9d8ea" stroke-width="2" stroke-dasharray="2 6"/><circle cx="130" cy="190" r="11" fill="#fff" stroke="#c9d8ea" stroke-width="3"/><circle cx="248" cy="190" r="11" fill="#fff" stroke="#c9d8ea" stroke-width="3"/><circle cx="366" cy="190" r="11" fill="#fff" stroke="#c9d8ea" stroke-width="3"/><circle cx="484" cy="190" r="11" fill="#fff" stroke="#c9d8ea" stroke-width="3"/><circle cx="602" cy="190" r="11" fill="#fff" stroke="#c9d8ea" stroke-width="3"/><circle cx="720" cy="190" r="18" fill="url(#g)" stroke="#0a5fd8" stroke-width="3"/><circle cx="838" cy="190" r="11" fill="#fff" stroke="#c9d8ea" stroke-width="3"/><circle cx="956" cy="190" r="11" fill="#fff" stroke="#c9d8ea" stroke-width="3"/><circle cx="1074" cy="190" r="11" fill="#fff" stroke="#c9d8ea" stroke-width="3"/><path d="M660 108V262" stroke="#061233" stroke-width="2"/><text x="660" y="98" font-size="16" font-weight="700" text-anchor="middle" fill="#061233">The deciding moment</text>
+<text x="740" y="240" font-size="16" font-weight="700" text-anchor="start" fill="#0a5fd8">This price counts</text>
+<text x="740" y="262" font-size="14" font-weight="400" text-anchor="start" fill="#4d5872">published after it, while the one before was not</text>
+<text x="130" y="240" font-size="15" font-weight="400" text-anchor="start" fill="#4d5872">Published too early</text>
+<text x="1090" y="150" font-size="15" font-weight="400" text-anchor="end" fill="#4d5872">Later prices are refused</text>
+
+</svg>

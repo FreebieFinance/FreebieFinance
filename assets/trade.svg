@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" role="img" aria-label="A trade opens before its price exists. The first price after the start is the entry, the first price after the end is the exit, and a win is paid once the purchase clears." font-family="ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0a5fd8"/></marker>
+<linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4aa3f5"/><stop offset="1" stop-color="#0a5fd8"/></linearGradient>
+</defs>
+<rect width="1200" height="340" rx="28" fill="#f6f9fd"/>
+<text x="44" y="58" font-size="22" font-weight="700" fill="#061233">One Freebie Mode trade</text>
+<path d="M90 214H1110" stroke="#bfe0ff" stroke-width="10" stroke-linecap="round"/><path d="M250 214H760" stroke="url(#h)" stroke-width="10" stroke-linecap="round"/><defs><linearGradient id="h" gradientUnits="userSpaceOnUse" x1="250" y1="0" x2="760" y2="0"><stop stop-color="#4aa3f5"/><stop offset="1" stop-color="#0a5fd8"/></linearGradient></defs><circle cx="110" cy="214" r="13" fill="#fff" stroke="#0a5fd8" stroke-width="5"/><text x="110" y="176" font-size="18" font-weight="700" text-anchor="middle" fill="#061233">Trade opens</text>
+<text x="110" y="258" font-size="15" font-weight="400" text-anchor="middle" fill="#4d5872">The prize is set</text>
+<text x="110" y="279" font-size="15" font-weight="400" text-anchor="middle" fill="#4d5872">aside. No price</text>
+<text x="110" y="300" font-size="15" font-weight="400" text-anchor="middle" fill="#4d5872">exists yet.</text>
+<circle cx="250" cy="214" r="13" fill="#fff" stroke="#0a5fd8" stroke-width="5"/><text x="250" y="176" font-size="18" font-weight="700" text-anchor="middle" fill="#061233">Starts</text>
+<text x="250" y="258" font-size="15" font-weight="400" text-anchor="middle" fill="#4d5872">Entry: the first</text>
+<text x="250" y="279" font-size="15" font-weight="400" text-anchor="middle" fill="#4d5872">price after this</text>
+<text x="250" y="300" font-size="15" font-weight="400" text-anchor="middle" fill="#4d5872">moment.</text>
+<circle cx="760" cy="214" r="13" fill="#fff" stroke="#0a5fd8" stroke-width="5"/><text x="760" y="176" font-size="18" font-weight="700" text-anchor="middle" fill="#061233">Ends</text>
+<text x="760" y="258" font-size="15" font-weight="400" text-anchor="middle" fill="#4d5872">Exit: the first</text>
+<text x="760" y="279" font-size="15" font-weight="400" text-anchor="middle" fill="#4d5872">price after this</text>
+<text x="760" y="300" font-size="15" font-weight="400" text-anchor="middle" fill="#4d5872">moment.</text>
+<circle cx="1040" cy="214" r="13" fill="#fff" stroke="#0a5fd8" stroke-width="5"/><text x="1040" y="176" font-size="18" font-weight="700" text-anchor="middle" fill="#061233">Purchase clears</text>
+<text x="1040" y="258" font-size="15" font-weight="400" text-anchor="middle" fill="#4d5872">A win is paid in</text>
+<text x="1040" y="279" font-size="15" font-weight="400" text-anchor="middle" fill="#4d5872">USDC to your</text>
+<text x="1040" y="300" font-size="15" font-weight="400" text-anchor="middle" fill="#4d5872">wallet.</text>
+<text x="180" y="196" font-size="13" font-weight="700" text-anchor="middle" fill="#0a5fd8">5 sec</text>
+<text x="505" y="196" font-size="15" font-weight="700" text-anchor="middle" fill="#0a5fd8">1 hour</text>
+<text x="900" y="196" font-size="14" font-weight="600" text-anchor="middle" fill="#0a5fd8">a few days</text>
+
+</svg>
