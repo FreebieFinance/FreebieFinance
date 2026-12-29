@@ -1,11 +1,15 @@
 # Changelog
 
-## Unreleased
+## 2.0.0 (2026-12-29)
 
-Freebie Finance is moving to **Solana**. Nothing about payments or results has changed yet.
+Freebie Finance moved to **Solana**. Payments are in **USDC** and a program holds them, not a company wallet. Pyth's signed
+prices decide Freebie Mode, not our server. Card orders and Freebie Mode are not open to everyone yet.
 
+- The program is on mainnet: `4NJbmSPWAypwK2ESCYsEf1tZshSpWpvtYcZSpXifsum4`, with small limits.
+- `chain.ts`, the Robinhood Chain checker, is gone. `solana.ts` takes its place in the daily check and the container.
+- `verify.ts` still compares every price with Hyperliquid's candles, now as a second source we don't use ourselves.
 - The Solana program: card orders the payer can take back alone after 72 hours, and Freebie Mode trades whose prize is
-  set aside before they start and whose result comes from Pyth's signed prices. Not on mainnet yet.
+  set aside before they start and whose result comes from Pyth's signed prices.
 - Tests of the compiled program: every rule, random actions, and a script that removes each safety check.
 - The program is 9% smaller: Anchor's on-chain interface instructions, which nothing here uses, are left out.
 - `fixtures/results.json`: one list of cases that both the program and the server's `src/math.ts` are tested with.
