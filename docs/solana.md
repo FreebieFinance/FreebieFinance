@@ -19,9 +19,9 @@ you have to trust it. On Solana, a program holds the money and applies the rules
 - [x] Server: Solana wallets and sign-in (built and tested, not released)
 - [x] Server: orders and refunds on the program (built and tested, not released)
 - [x] Server: Freebie Mode on the program (built and tested, not released)
-- [ ] App: Solana wallets
+- [x] App: Solana wallets, payments and taking a payment back (built and tested, not released)
 - [x] Checker that reads the program and its trades from Solana: [`solana.ts`](../solana.ts)
-- [ ] Security review
+- [x] Our own security review: the program, the server and the app. Not an outside audit
 - [ ] Mainnet, with small limits
 
 > [!IMPORTANT]

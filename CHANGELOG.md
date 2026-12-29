@@ -5,12 +5,16 @@
 Freebie Finance is moving to **Solana**. Nothing about payments or results has changed yet.
 
 - The Solana program: card orders the payer can take back alone after 72 hours, and Freebie Mode trades whose prize is
-  set aside before they start and whose result comes from a Pyth price nobody can choose. Not on mainnet yet.
+  set aside before they start and whose result comes from Pyth's signed prices. Not on mainnet yet.
 - Tests of the compiled program: every rule, random actions, and a script that removes each safety check.
 - The program is 9% smaller: Anchor's on-chain interface instructions, which nothing here uses, are left out.
 - `fixtures/results.json`: one list of cases that both the program and the server's `src/math.ts` are tested with.
 - `solana.ts`: reads the program and any trade straight from Solana and checks that the prices give the result it shows.
   No library. Tested with accounts written by the compiled program.
+- The app checks every prepared transaction itself before the wallet opens: see the security model.
+- Our own security review of the program, the server and the app. In the program: a new settlement
+  account now waits 96 hours, longer than the 72 after which a payer can leave; prices can be at most 30 seconds late
+  instead of 60; and it can only be set up with real USDC. The docs now say how much room a late price leaves.
 - Documentation of the architecture, the results, the security model and the move.
 
 ## 1.3.0 (2026-12-22)
