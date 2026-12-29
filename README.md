@@ -39,7 +39,7 @@ and applies the rules, and it follows two of them:
 
 > **1.** A paid order is delivered or refunded. If we do neither, you take the money back yourself.
 >
-> **2.** A win's money is set aside before the trade starts, and the result comes from a price nobody can choose.
+> **2.** A win's money is set aside before the trade starts, and Pyth's signed prices decide it, not us.
 
 <img src="assets/order.svg" alt="You pay into the Freebie program. The order is delivered or refunded. After 72 hours you can take the money back yourself." width="100%">
 
@@ -52,7 +52,7 @@ and applies the rules, and it follows two of them:
 | Read more | |
 | --- | --- |
 | [Architecture](docs/architecture.md) | Every account and instruction, and who can use it |
-| [How a result is decided](docs/results.md) | Which price counts, and why nobody can pick it |
+| [How a result is decided](docs/results.md) | Which price counts, and how little room there is to pick one |
 | [Security model](docs/security-model.md) | What is enforced, how it is tested, and what it can't protect against |
 
 Build and test the program. Needs [Rust](https://rustup.rs) and the

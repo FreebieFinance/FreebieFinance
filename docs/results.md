@@ -19,10 +19,19 @@ Only one price fits, so nobody can pick a good one, and it can be brought late w
 A trade starts five seconds **after** it is opened. When we open it, its entry price does not exist yet, for us or for
 anyone else.
 
-**Reading from the chain.** Pyth also publishes prices on Solana itself, but not every second. A rule can allow such a
-price to be up to a set number of seconds late (`max_price_lag`, never more than 60). It is part of the public rule, and
-with it at zero only the first price counts. A larger value leaves room for more than one price to fit, so it should
-stay as small as those feeds allow.
+### Reading from the chain
+
+Pyth also publishes prices on Solana itself, but not every second. A rule can allow such a price to be a few seconds late
+(`max_price_lag`). It is part of the public rule, the program never allows more than 30, and with it at zero only the
+first price counts.
+
+We plan to start with **20 seconds**. That is a compromise: within those seconds more than one signed price fits, and
+whoever brings one first decides which is used. That can be us, you or a stranger. Nobody can bring an older, a later or
+a made-up price. Our server brings the first one it sees, normally within seconds.
+
+Why not less: over 7 to 13 hours on 28 December 2026, the BTC and SOL accounts changed about every 5 seconds and never
+took longer than 7. A price has to be used before the next one replaces it, and 20 seconds leaves room for a second and
+a third try. If none arrives in time, the trade is void.
 
 ## Who won
 

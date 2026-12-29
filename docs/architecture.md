@@ -38,8 +38,8 @@ What our server does with an order (built and tested, not released):
 | Instruction | Who signs | What it does |
 |---|---|---|
 | `open_trade` | Operator | Sets the most it can pay aside, inside a limit per trade and per day |
-| `record_entry` | Anyone | Reads the first price after the start |
-| `settle_trade` | Anyone | Reads the first price after the end and decides the trade |
+| `record_entry` | Anyone | Reads the price at the start |
+| `settle_trade` | Anyone | Reads the price at the end and decides the trade |
 | `pay_win` | Operator | Pays the wallet the trade was opened for |
 | `void_trade` | Operator | Ends a trade without paying, for example when the purchase was returned. The reason is public |
 
@@ -48,7 +48,7 @@ Each trade keeps the rule it was opened under. A new rule only applies to new tr
 What our server does with a trade (built and tested, not released):
 
 - It opens one per eligible purchase, and only if the rule on chain is the one you accepted and the prize money is free.
-- It brings the two prices as they are published. Anyone else can bring them too, with the same result.
+- It brings the two prices as they are published. Anyone else can bring them too, under the same rules.
 - If no price arrives in time, the trade is void. We don't pick another price.
 - The program decides who won. Our database copies the result from the chain, never the other way round.
 - A win is paid once the purchase clears. The checks run again right before the payment.
@@ -72,5 +72,6 @@ written on chain.
 ## Admin
 
 The admin can pause new orders and trades, change limits, the rule and the operator, and take out prize money that no
-trade is waiting for. A new settlement account takes effect after 48 hours, in public. The admin can't touch an order's
-money, and can't stop a refund or a reclaim.
+trade is waiting for. A new settlement account takes effect after 96 hours, in public. That is longer than the 72 hours
+after which a payer can take their money back, so whoever paid before the change was announced can leave before it
+applies. The admin can't stop a refund or a reclaim.
