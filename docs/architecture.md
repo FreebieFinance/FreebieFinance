@@ -23,7 +23,7 @@ A prize can't be paid with money that belongs to someone's order.
 An order is finished once. Its account is never closed, so its number can't be used again. The payer is part of its
 address, so nobody can use up a number that belongs to someone else.
 
-What our server does with an order (built and tested, not released):
+What our server does with an order:
 
 - It reads the order's own account, and only once the payment can no longer be undone. There is no list of transfers to
   match, so a payment can't be mixed up with someone else's.
@@ -45,7 +45,7 @@ What our server does with an order (built and tested, not released):
 
 Each trade keeps the rule it was opened under. A new rule only applies to new trades.
 
-What our server does with a trade (built and tested, not released):
+What our server does with a trade:
 
 - It opens one per eligible purchase, and only if the rule on chain is the one you accepted and the prize money is free.
 - It brings the two prices as they are published. Anyone else can bring them too, under the same rules.

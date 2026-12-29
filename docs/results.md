@@ -1,7 +1,6 @@
 # How A Result Is Decided
 
-This is how the Solana program does it. Until the move is finished, results are decided as described in the
-[main README](../README.md#how-a-result-is-decided-today).
+The Solana program decides every result. This is how.
 
 ## Which price counts
 
@@ -25,7 +24,7 @@ Pyth also publishes prices on Solana itself, but not every second. A rule can al
 (`max_price_lag`). It is part of the public rule, the program never allows more than 30, and with it at zero only the
 first price counts.
 
-We plan to start with **20 seconds**. That is a compromise: within those seconds more than one signed price fits, and
+It is set to **20 seconds**. That is a compromise: within those seconds more than one signed price fits, and
 whoever brings one first decides which is used. That can be us, you or a stranger. Nobody can bring an older, a later or
 a made-up price. Our server brings the first one it sees, normally within seconds.
 
@@ -58,7 +57,7 @@ node --experimental-strip-types solana.ts --trade <id>   # one trade, by its id 
 node --experimental-strip-types solana.ts                # the program: its token, who can move it, prizes covered
 ```
 
-Until the program is on mainnet, both say so and exit with code 2.
+A trade that is not on Solana gives exit code 2.
 
 ## What a win pays
 

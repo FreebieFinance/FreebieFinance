@@ -28,14 +28,12 @@
 
 ---
 
-This repository holds **the rules that decide every Freebie Mode result**, checkers anyone can run against our public
-results log, and **the Solana program** Freebie Finance is moving to. It is here so you do not have to take our word
-for it.
+This repository holds **the Solana program** that holds Freebie Finance payments and decides every Freebie Mode result,
+and checkers anyone can run against it and our public results log. It is here so you do not have to take our word for it.
 
-## Moving to Solana
+## Two rules
 
-Today a payment goes to a company wallet, and a server decides what happens next. On Solana a program holds the money
-and applies the rules, and it follows two of them:
+A program on Solana holds the money and applies the rules. It follows two of them:
 
 > **1.** A paid order is delivered or refunded. If we do neither, you take the money back yourself.
 >
@@ -46,8 +44,8 @@ and applies the rules, and it follows two of them:
 <img src="assets/trade.svg" alt="A trade opens before its price exists. The first price after the start is the entry, the first after the end is the exit, and a win is paid once the purchase clears." width="100%">
 
 > [!IMPORTANT]
-> The program is built and tested, but **not on Solana mainnet yet**, and it has not been audited. Payments still run
-> on Robinhood Chain, as described below. Progress is tracked in [The move to Solana](docs/solana.md).
+> The program has been **on Solana mainnet since 29 December 2026**, with small limits. Card orders and Freebie Mode are
+> not open to everyone yet. We reviewed it ourselves, but there has been **no outside audit**.
 
 | Read more | |
 | --- | --- |
@@ -72,54 +70,57 @@ a tracked trade on an asset and direction you pick (for example BTC, up).
 
 |                                   | What happens                                             |
 | --------------------------------- | -------------------------------------------------------- |
-| The price moves your way          | The purchase is paid back to your wallet in USDG          |
+| The price moves your way          | The purchase is paid back to your wallet in USDC          |
 | It does not                       | Nothing else. No liquidation, no debt, no extra charge   |
 
-## How a result is decided today
+## How a result is decided
 
-1. **Entry.** When the purchase is approved, the server reads Hyperliquid's oracle price for the asset
-   (`oraclePx` from Hyperliquid's public `metaAndAssetCtxs`). That is the entry price.
-2. **Exit.** When the trade window ends, it reads the same price again. That is the exit price.
+1. **Before the price exists.** When the purchase is approved, a trade is opened on Solana and its prize is set aside. It
+   starts five seconds later, so nobody knows the entry price yet.
+2. **Entry and exit.** The program takes [Pyth](https://pyth.network)'s signed price at the start, and again when the
+   window ends. Anyone can bring them, and one that comes too early or too late is refused.
 3. **Win or loss.** With `d = (exit − entry)` for "up", or `(entry − exit)` for "down", the trade wins when
-   `d > 0` and `d × 10000 ≥ winThresholdBps × entry`. A zero move is a loss. The threshold comes from the rule
-   version the trade opened under and is published with every result.
-4. **Payout.** A win pays the purchase amount up to the per-purchase limit (`fixed_refund`), or an amount scaled by
-   how far the price moved (`scaled_pnl`), always rounded down. See `payoutCents` in [`src/math.ts`](src/math.ts).
+   `d > 0` and `d × 10000 ≥ threshold_bps × entry`. A zero move is a loss.
+4. **Payout.** Once the purchase clears, a win pays it back, up to the amount set aside.
 
-> [!NOTE]
-> [`src/math.ts`](src/math.ts) is the same file the Freebie Finance server settles trades with, unchanged. Prices are
-> handled as integers (units of 10⁻⁸), never floating point, so the result is the same on every machine.
+Prices are whole units of 10⁻⁸ dollars, never floating point, so the result is the same on every machine. The details,
+including how much room a late price leaves, are in [How a result is decided](docs/results.md).
 
-## Where payments happen today
-
-Card payments and Freebie Mode payouts settle on [Robinhood Chain](https://robinhoodchain.blockscout.com), an Ethereum
-layer 2, in USDG (Global Dollar, a US dollar stablecoin issued by Paxos). Network fees are paid in ETH. Freebie Mode
-prices still come from Hyperliquid, which is a market data source here, not where money moves.
+## Where payments happen
 
 | | |
 | --- | --- |
-| Network | Robinhood Chain, chain id `4663` |
-| Stablecoin | USDG, [`0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168`](https://robinhoodchain.blockscout.com/token/0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168), 6 decimals |
-| Treasury | [`0xD3454c90CD0e31460d02A972990b25326b31B20e`](https://robinhoodchain.blockscout.com/address/0xD3454c90CD0e31460d02A972990b25326b31B20e), the address the app asks you to pay |
+| Network | Solana mainnet |
+| Dollar | USDC, [`EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`](https://solscan.io/token/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v) |
+| Freebie program | [`4NJbmSPWAypwK2ESCYsEf1tZshSpWpvtYcZSpXifsum4`](https://solscan.io/account/4NJbmSPWAypwK2ESCYsEf1tZshSpWpvtYcZSpXifsum4) |
+| Payments wait in | [`F6tJd33JtKPjFikKTUHEAKtK2uTPGqyVvGjj4YcEzKkA`](https://solscan.io/account/F6tJd33JtKPjFikKTUHEAKtK2uTPGqyVvGjj4YcEzKkA) |
+| Prizes wait in | [`8jL4khcLMHMxZUzixB222ieYPrp8B5hyGjWY4gKJBtXK`](https://solscan.io/account/8jL4khcLMHMxZUzixB222ieYPrp8B5hyGjWY4gKJBtXK) |
 
-The app checks the network, token and treasury before your wallet signs anything. If a payment request ever names a
-different address or token, do not send it.
+> [!WARNING]
+> Pay only through the app. USDC sent straight to one of these addresses belongs to no order, so it can't be taken back.
 
-To check all of this on the chain yourself:
+Check the program yourself, straight from Solana:
 
 ```sh
-node --experimental-strip-types chain.ts               # through Robinhood Chain's public RPC
-node --experimental-strip-types chain.ts --rpc <url>   # through an RPC endpoint you trust
+node --experimental-strip-types solana.ts               # the program
+node --experimental-strip-types solana.ts --trade <id>  # one trade: do its prices give the result it shows?
+node --experimental-strip-types solana.ts --rpc <url>   # through an RPC endpoint you trust
 ```
 
 ```
-OK   network              chain id 4663 (Robinhood Chain)
-OK   token                USDG, 6 decimals
-OK   token not paused     transfers are open
-OK   treasury not frozen  the treasury can send and receive USDG
+OK   USDC               both accounts hold USDC from Circle
+OK   only the program   nobody but the program can move either account
+OK   prizes covered     0 there, 0 promised to open trades
 ```
 
-It also prints the treasury's USDG and ETH balances, and exits with code 1 if anything does not match.
+To check that the program on Solana is this code, build it and compare the two files. This needs version 4.4 or newer of
+the Solana tools:
+
+```sh
+scripts/build.sh
+solana program dump 4NJbmSPWAypwK2ESCYsEf1tZshSpWpvtYcZSpXifsum4 onchain.so -u mainnet-beta
+cmp onchain.so target/deploy/freebie.so && echo same
+```
 
 ## Check the results yourself
 
@@ -130,7 +131,7 @@ git clone https://github.com/FreebieFinance/FreebieFinance
 cd FreebieFinance
 node --experimental-strip-types verify.ts              # the 20 newest results
 node --experimental-strip-types verify.ts --limit 100  # more
-node --experimental-strip-types verify.ts --asset ETH  # one asset only
+node --experimental-strip-types verify.ts --asset SOL  # one asset only
 node --experimental-strip-types verify.ts --id <id>    # one trade, by its id in the results log
 node --experimental-strip-types verify.ts --json       # the same checks as JSON, for scripts and monitoring
 ```
@@ -142,7 +143,7 @@ For every result the checker answers two questions:
 | Question | How it is checked | Exact? |
 | --- | --- | --- |
 | Does the result follow from the prices? | Recomputes win or loss from the published entry price, exit price and threshold with [`src/math.ts`](src/math.ts) | Yes. Any disagreement is a `FAIL` |
-| Are the prices real? | Compares each price with Hyperliquid's public 1-minute trade candles for that minute and the minutes either side | Within 0.25%, with the actual gap printed |
+| Are the prices real? | Compares each price with a source we don't use: Hyperliquid's public 1-minute trade candles for that minute and the minutes either side | Within 0.25%, with the actual gap printed |
 
 ```
 OK   2026-12-13T20:39:42Z BTC up → published won, prices say won
@@ -154,13 +155,12 @@ OK   2026-12-13T20:39:42Z BTC up → published won, prices say won
 
 <br>
 
-Hyperliquid does not publish a history of its oracle price, so there is no public record of the exact figure the
-server read. The closest public record is the trade candles. The oracle price normally sits a few basis points
-(hundredths of a percent) from the trade price, so a price within 0.25% of the candles counts as consistent with the
-market at that moment.
+The published prices come from Pyth, and the candles from a different market. Two honest sources normally sit a few basis
+points (hundredths of a percent) apart, so a price within 0.25% of the candles counts as consistent with the market at
+that moment.
 
-This shows a price was in line with the market. It cannot prove the exact figure to the cent, because nobody outside
-Hyperliquid's nodes keeps that history. That is why every price is published.
+This shows a price was in line with the market, not that it is exact to the cent. The exact prices are in the trade's own
+account on Solana: `solana.ts --trade <id>` reads them there.
 
 </details>
 
@@ -174,7 +174,7 @@ Each trade gets one of three marks:
 
 The checker exits with code 1 if anything fails, and 2 if nothing failed but something could not be checked, so it can
 run on a schedule. This repository does that: the [live check](.github/workflows/live.yml) runs both checkers against
-the live results log and Robinhood Chain every day, and its badge at the top of this page shows the latest run.
+the live results log and the Solana program every day, and its badge at the top of this page shows the latest run.
 
 ### Run it with Docker
 
@@ -183,7 +183,7 @@ No Node.js needed. Each release is published as a container image with both chec
 ```sh
 docker run --rm ghcr.io/freebiefinance/freebiefinance                         # the 20 newest results
 docker run --rm ghcr.io/freebiefinance/freebiefinance verify.ts --limit 100   # any verify.ts options
-docker run --rm ghcr.io/freebiefinance/freebiefinance chain.ts                # the Robinhood Chain check
+docker run --rm ghcr.io/freebiefinance/freebiefinance solana.ts               # the program on Solana
 ```
 
 ## The results log
@@ -214,10 +214,10 @@ docs/            how the program works
 src/math.ts      win, loss and payout rules (same file as the server)
 src/price.ts     price conversion to and from integer units
 src/verify.ts    the checks
-src/chain.ts     the on-chain checks of the network, USDG and the treasury
+src/solana.ts    reads and checks the program's accounts on Solana
 src/net.ts       HTTP with timeouts and retries
 verify.ts        command-line results checker
-chain.ts         command-line chain checker
+solana.ts        command-line checker of the program and its trades
 Dockerfile       the checkers as a container image
 test/            tests for the TypeScript rules and checks
 ```

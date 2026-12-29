@@ -1,9 +1,9 @@
 # The Move To Solana
 
-Today Freebie Finance takes a payment to a company wallet and a server decides everything that follows. That works, but
-you have to trust it. On Solana, a program holds the money and applies the rules, and anyone can read both.
+Until 29 December 2026 a payment went to a company wallet and a server decided everything that followed. That worked, but
+you had to trust it. On Solana, a program holds the money and applies the rules, and anyone can read both.
 
-| | Robinhood Chain, today | Solana |
+| | Before, on Robinhood Chain | Now, on Solana |
 |---|---|---|
 | Dollar | USDG | USDC |
 | Who holds a payment | Our wallet | The program |
@@ -16,14 +16,27 @@ you have to trust it. On Solana, a program holds the money and applies the rules
 - [x] Check that Pyth's prices on Solana can decide a trade
 - [x] The program: orders, trades, limits, admin
 - [x] Tests: every rule, random actions, and removing each safety check
-- [x] Server: Solana wallets and sign-in (built and tested, not released)
-- [x] Server: orders and refunds on the program (built and tested, not released)
-- [x] Server: Freebie Mode on the program (built and tested, not released)
-- [x] App: Solana wallets, payments and taking a payment back (built and tested, not released)
+- [x] Server: Solana wallets and sign-in
+- [x] Server: orders and refunds on the program
+- [x] Server: Freebie Mode on the program
+- [x] App: Solana wallets, payments and taking a payment back
 - [x] Checker that reads the program and its trades from Solana: [`solana.ts`](../solana.ts)
 - [x] Our own security review: the program, the server and the app. Not an outside audit
-- [ ] Mainnet, with small limits
+- [x] Mainnet, with small limits: 29 December 2026
+- [ ] Card orders open
+- [ ] Freebie Mode open
 
-> [!IMPORTANT]
-> The program is **not on Solana mainnet yet**. Don't send money to it. When it is live, its address will be in the
-> [main README](../README.md) and in the app.
+## On mainnet
+
+| Limit at launch | |
+|---|---|
+| Largest order | $175 |
+| Largest prize | $10 |
+| Prizes per day, all trades together | $100 |
+| Trade | 1 hour, wins from a 0.5% move your way |
+| A price can be late by | 20 seconds at most |
+
+The program is [`4NJbmSPWAypwK2ESCYsEf1tZshSpWpvtYcZSpXifsum4`](https://solscan.io/account/4NJbmSPWAypwK2ESCYsEf1tZshSpWpvtYcZSpXifsum4).
+The right to upgrade it sits in its own wallet, apart from the admin wallet:
+[`7vbcDtUMNY8gs11wyNHsDfn1LzGzsTgrFJgqvL85xguY`](https://solscan.io/account/7vbcDtUMNY8gs11wyNHsDfn1LzGzsTgrFJgqvL85xguY).
+There has been no outside audit.
