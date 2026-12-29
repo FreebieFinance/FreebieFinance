@@ -1,6 +1,6 @@
 name: container
 
-# Builds the checker image and runs the chain check inside it on every push.
+# Builds the checker image and runs the Solana check inside it on every push.
 # A version tag (v1.3.0, ...) also publishes it to ghcr.io/freebiefinance/freebiefinance.
 on:
   push:
@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker build -t checker .
       - name: Smoke test
-        run: docker run --rm checker chain.ts
+        run: docker run --rm checker solana.ts
       - name: Publish
         if: startsWith(github.ref, 'refs/tags/v')
         env:

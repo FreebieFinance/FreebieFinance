@@ -1,6 +1,6 @@
 name: live check
 
-# Once a day, run both checkers against the live results log and Robinhood Chain.
+# Once a day, run both checkers against the live results log and the Freebie program on Solana.
 # The results check exits 2 when a price had no market data for its minute; that is not a failure.
 on:
   schedule:
@@ -20,5 +20,5 @@ jobs:
           node-version: 24
       - name: Results log
         run: node --experimental-strip-types verify.ts --limit 100 || [ $? -eq 2 ]
-      - name: Robinhood Chain
-        run: node --experimental-strip-types chain.ts
+      - name: Solana program
+        run: node --experimental-strip-types solana.ts

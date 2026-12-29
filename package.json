@@ -9,7 +9,6 @@
   "scripts": {
     "verify": "node --experimental-strip-types verify.ts",
     "solana": "node --experimental-strip-types solana.ts",
-    "chain": "node --experimental-strip-types chain.ts",
     "test": "node --experimental-strip-types --test \"test/*.test.ts\""
   }
 }
