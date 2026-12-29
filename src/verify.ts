@@ -1,10 +1,10 @@
 // Rechecks one published Freebie Mode result. Two questions, answered separately:
 //   1. Does the published result follow from the published prices and threshold? Exact: the same bigint code the
 //      server settles with (./math.ts). Any disagreement is a real mismatch.
-//   2. Are the published prices real? Hyperliquid does not keep a public history of its oracle price, so this compares
-//      each one with Hyperliquid's public 1-minute trade candles around that moment. The oracle normally sits a few
-//      basis points from the trade price, so a price within TOLERANCE_BPS of the candles is "consistent with the
-//      market"; the actual gap is always reported.
+//   2. Are the published prices real? They come from Pyth. This compares each one with a second, unrelated source:
+//      Hyperliquid's public 1-minute trade candles around that moment. Two honest sources sit a few basis points
+//      apart, so a price within TOLERANCE_BPS of the candles is "consistent with the market"; the actual gap is
+//      always reported. `solana.ts --trade <id>` reads the exact prices from the trade's own account.
 import { isWin, priceMove, type Direction } from './math.ts';
 import { pxToE8 } from './price.ts';
 

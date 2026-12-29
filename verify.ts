@@ -2,12 +2,12 @@
 //
 //   node --experimental-strip-types verify.ts                 the 20 newest results from the public log
 //   node --experimental-strip-types verify.ts --limit 100     more of them
-//   node --experimental-strip-types verify.ts --asset ETH     one asset only (combines with --limit, --file, --json)
+//   node --experimental-strip-types verify.ts --asset SOL     one asset only (combines with --limit, --file, --json)
 //   node --experimental-strip-types verify.ts --id <trade id> one trade, by its id in the results log
 //   node --experimental-strip-types verify.ts --file log.json a saved copy of the log ({"results": [...]})
 //   node --experimental-strip-types verify.ts --json          the same checks as JSON, for scripts and monitoring
 //
-// Reads https://api.freebiefinance.com/api/freebie/results and Hyperliquid's public candles. No key, no account.
+// Reads https://api.freebiefinance.com/api/freebie/results and Hyperliquid's public candles, a source Freebie doesn't use. No key, no account.
 // Exits 1 if any result does not follow from its prices, or any price is not consistent with the market;
 // 2 if nothing failed but some price had no market data to compare with.
 import { readFileSync } from 'node:fs';
