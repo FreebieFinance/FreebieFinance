@@ -50,6 +50,16 @@ fn only_the_upgrade_key_can_set_up() {
     assert_eq!(err(w.send(ix, &[&thief])), "NotAllowed");
 }
 
+#[test]
+fn it_can_only_be_set_up_with_real_usdc() {
+    let mut w = World::bare();
+    let (admin, mint) = (w.admin.insecure_clone(), w.svm.get_account(&w.usdc).unwrap());
+    w.usdc = Pubkey::new_unique(); // a token that looks just like it
+    w.svm.set_account(w.usdc, mint).unwrap();
+    w.set_token(w.settlement, w.usdc, admin.pubkey(), 0);
+    assert_eq!(err(w.send(w.initialize_ix(&admin.pubkey()), &[&admin])), "ConstraintAddress");
+}
+
 // Orders
 
 #[test]
@@ -315,7 +325,7 @@ fn set_aside_money_can_not_be_withdrawn() {
 }
 
 #[test]
-fn a_new_settlement_account_takes_48_hours() {
+fn a_new_settlement_account_takes_96_hours() {
     let (mut w, _, order) = paid();
     let (admin, operator) = (w.admin.insecure_clone(), w.operator.insecure_clone());
     let new = Pubkey::new_unique();
@@ -324,13 +334,26 @@ fn a_new_settlement_account_takes_48_hours() {
     assert_eq!(err(w.propose_settlement(&operator, new)), "NotAllowed");
     assert_eq!(err(w.propose_settlement(&admin, w.prizes)), "NotAllowed");
     w.propose_settlement(&admin, new).unwrap();
-    w.warp_to(START + 48 * HOUR - 1);
+    w.warp_to(START + 96 * HOUR - 1);
     assert_eq!(err(w.admin("apply_settlement", &[])), "TooEarly");
     assert_eq!(err(w.deliver(order, new, &operator)), "NotAllowed");
-    w.warp_to(START + 48 * HOUR);
+    w.warp_to(START + 96 * HOUR);
     w.admin("apply_settlement", &[]).unwrap();
     w.deliver(order, new, &operator).unwrap();
     assert_eq!(w.balance(new), 100 * USD);
+}
+
+#[test]
+fn a_stolen_admin_key_cannot_outrun_the_payer() {
+    let (mut w, u, order) = paid();
+    let (thief, admin) = (w.user(0), w.admin.insecure_clone());
+    w.propose_settlement(&admin, thief.usdc).unwrap();
+    w.admin("set_operator", &[thief.key.pubkey().as_ref()]).unwrap();
+    w.warp_to(START + 72 * HOUR);
+    assert_eq!(err(w.admin("apply_settlement", &[])), "TooEarly");
+    assert_eq!(err(w.deliver(order, thief.usdc, &thief.key)), "NotAllowed");
+    w.give_back("reclaim_order", order, u.usdc, &u.key).unwrap();
+    assert_eq!(w.balance(u.usdc), 500 * USD);
 }
 
 #[test]
@@ -372,7 +395,7 @@ fn a_rule_out_of_range_is_refused() {
         rule(7 * 86_400 + 1, 50, 0),
         rule(60, 0, 0),
         rule(60, 10_001, 0),
-        rule(60, 50, 61),
+        rule(60, 50, 31),
         rule(60, 50, -1),
     ] {
         assert_eq!(err(w.admin("set_rule", &[&bad])), "BadRule");

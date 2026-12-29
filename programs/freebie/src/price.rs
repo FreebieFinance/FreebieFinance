@@ -1,7 +1,7 @@
 //! Which Pyth price decides a trade.
 //!
 //! Every Pyth price carries its own time and the time of the price before it. The price that decides
-//! a moment is the first one at or after it. Only one price fits, so nobody can pick a good one.
+//! a moment is the first one at or after it, or, if the rule allows it, one a few seconds later.
 
 use anchor_lang::{error::ErrorCode, prelude::*, Discriminator};
 
@@ -72,7 +72,8 @@ impl Asset {
 ///
 /// Accepted: the very first price at or after `moment`. Also accepted: one published at most
 /// `max_lag` seconds after it, for prices read from Pyth's on-chain feeds, which skip some seconds.
-/// With `max_lag` at zero only the first price counts.
+/// With `max_lag` at zero only the first price counts. Above zero, whoever brings the price first
+/// picks among those few seconds, so the rule keeps it small.
 pub fn at(p: &PriceUpdateV2, asset: Asset, moment: i64, max_lag: i64) -> Result<(u64, i64)> {
     require!(
         p.verification == Verification::Full && p.feed_id == asset.feed(),

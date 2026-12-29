@@ -113,7 +113,7 @@ impl World {
             orders: pda(b"orders"),
             prizes: pda(b"prizes"),
             settlement: Pubkey::new_unique(),
-            usdc: Pubkey::new_unique(),
+            usdc: pk("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"),
             admin: Keypair::new(),
             operator: Keypair::new(),
             program,

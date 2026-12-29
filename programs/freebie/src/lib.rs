@@ -3,8 +3,7 @@
 //! Two rules:
 //!
 //! 1. A paid order is delivered or refunded. If we do neither, the payer takes the money back alone.
-//! 2. A win's money is set aside before the trade starts, and the result comes from a price nobody
-//!    can choose.
+//! 2. A win's money is set aside before the trade starts, and Pyth's signed prices decide it, not us.
 //!
 //! Order money and prize money are in two separate accounts, so a prize is never paid with money
 //! that belongs to someone's order.
@@ -26,7 +25,12 @@ declare_id!("4NJbmSPWAypwK2ESCYsEf1tZshSpWpvtYcZSpXifsum4");
 
 /// After this long a payer can take back an order nobody finished.
 pub const RECLAIM_AFTER: i64 = 72 * 60 * 60;
-pub const SETTLEMENT_DELAY: i64 = 48 * 60 * 60;
+/// Longer than RECLAIM_AFTER on purpose: whoever paid before a change was proposed can leave first.
+pub const SETTLEMENT_DELAY: i64 = 96 * 60 * 60;
+/// Circle's USDC. Set up with any other token, the program could never take a real payment.
+pub const USDC: Pubkey = pubkey!("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v");
+/// The latest a price may ever be, whatever the rule says.
+pub const MOST_PRICE_LAG: i64 = 30;
 /// A trade starts this long after it is opened, so its entry price does not exist yet.
 pub const START_DELAY: i64 = 5;
 const DAY: i64 = 24 * 60 * 60;
@@ -326,7 +330,7 @@ impl NewRule {
         require!(
             (60..=7 * DAY).contains(&window)
                 && (1..=10_000).contains(&threshold_bps)
-                && (0..=60).contains(&max_price_lag),
+                && (0..=MOST_PRICE_LAG).contains(&max_price_lag),
             FreebieError::BadRule
         );
         Ok(Rule { version, window, threshold_bps, max_price_lag })
@@ -396,6 +400,7 @@ pub struct Initialize<'info> {
     pub admin: Signer<'info>,
     #[account(init, payer = admin, space = 8 + Config::INIT_SPACE, seeds = [b"config"], bump)]
     pub config: Box<Account<'info, Config>>,
+    #[account(address = USDC)]
     pub usdc_mint: Box<Account<'info, Mint>>,
     #[account(
         init,
